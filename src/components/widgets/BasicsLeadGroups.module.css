@@ -1,0 +1,21 @@
+.root {
+  display: grid;
+  gap: var(--s-4);
+  min-width: 0;
+}
+.root > figure {
+  margin: 0;
+}
+.rows {
+  display: grid;
+  gap: var(--s-3);
+}
+.desc {
+  margin: 0 !important;
+  padding: var(--s-4) var(--s-5);
+  border-radius: var(--r-lg);
+  background: var(--bg-elevated);
+  box-shadow: 0 0 0 1px var(--separator);
+  font-size: var(--fs-small);
+  line-height: 1.5;
+}

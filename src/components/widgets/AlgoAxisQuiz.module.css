@@ -1,0 +1,24 @@
+.result {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(180px, 240px);
+  gap: var(--s-4);
+  align-items: start;
+}
+@media (max-width: 640px) {
+  .result {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.dial {
+  max-width: 240px;
+  justify-self: center;
+}
+.steps {
+  margin: 6px 0 0;
+  padding-left: 1.2em;
+  display: grid;
+  gap: 3px;
+}
+.steps li {
+  margin: 0;
+}

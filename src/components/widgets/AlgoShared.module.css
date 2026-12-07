@@ -1,0 +1,323 @@
+/* Общие стили виджетов модуля «Алгоритм расшифровки» (агент B). */
+.stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-4);
+  margin-top: var(--s-4);
+  min-width: 0;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.spread {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+.label {
+  font-size: var(--fs-caption);
+  color: var(--text-2);
+  font-weight: 600;
+}
+
+/* Кнопки (цель касания ≥ 44 px) */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--fill);
+  color: var(--text);
+  font-weight: 600;
+  font-size: 15px;
+  cursor: pointer;
+  white-space: nowrap;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--dur-2), color var(--dur-2), transform var(--dur-1) var(--ease-out), box-shadow var(--dur-2);
+}
+.btn:hover:not(:disabled) {
+  background: var(--fill-strong);
+}
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.btn svg {
+  flex: none;
+}
+.primary {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+.ghost {
+  background: transparent;
+  color: var(--accent-text);
+  padding-inline: 12px;
+}
+.ghost:hover:not(:disabled) {
+  background: var(--info-bg);
+}
+.chip {
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--separator-strong);
+  background: var(--bg-elevated);
+  color: var(--text);
+  font-weight: 600;
+  font-size: 15px;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--dur-2), border-color var(--dur-2), color var(--dur-2), transform var(--dur-1);
+}
+.chip:hover:not(:disabled) {
+  border-color: var(--text-3);
+}
+.chip:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.chipOn {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--bg);
+}
+.chipOk {
+  background: var(--success-bg);
+  border-color: var(--success);
+  color: var(--success-text);
+}
+.chipBad {
+  background: var(--danger-bg);
+  border-color: var(--danger);
+  color: var(--danger-text);
+}
+.chip:disabled {
+  cursor: default;
+}
+.chip:disabled:not(.chipOk):not(.chipBad):not(.chipOn) {
+  opacity: 0.55;
+}
+
+/* Карточки и показатели */
+.card {
+  padding: var(--s-4) var(--s-5);
+  border-radius: var(--r-lg);
+  background: var(--bg-elevated);
+  box-shadow: 0 0 0 1px var(--separator);
+  min-width: 0;
+}
+.cardTitle {
+  font-weight: 700;
+  font-size: 17px;
+  margin: 0 0 6px;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--s-2);
+}
+.stat {
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+  border-radius: var(--r-md);
+  background: var(--bg-elevated);
+  box-shadow: 0 0 0 1px var(--separator);
+  min-width: 0;
+}
+.statLabel {
+  font-size: var(--fs-caption);
+  color: var(--text-2);
+  font-weight: 600;
+}
+.statValue {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+.statSub {
+  font-size: var(--fs-caption);
+  color: var(--text-3);
+}
+
+/* Ответ и обратная связь */
+.feedback {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 14px 16px;
+  border-radius: var(--r-lg);
+  font-size: var(--fs-small);
+  line-height: 1.5;
+}
+.feedback > svg {
+  flex: none;
+  margin-top: 2px;
+}
+.feedback.feedback p {
+  margin: 0;
+}
+.feedback.feedback p + p {
+  margin-top: 6px;
+}
+.ok {
+  background: var(--success-bg);
+}
+.ok > svg {
+  color: var(--success-text);
+}
+.bad {
+  background: var(--danger-bg);
+}
+.bad > svg {
+  color: var(--danger-text);
+}
+.info {
+  background: var(--info-bg);
+}
+.info > svg {
+  color: var(--accent-text);
+}
+.warn {
+  background: var(--warning-bg);
+}
+.warn > svg {
+  color: var(--warning-text);
+}
+.formula.formula {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 4px;
+}
+.tableWrap + .formula.formula {
+  margin-top: var(--s-4);
+}
+.formula.formula li {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.formula code {
+  font-family: var(--font);
+  font-weight: 700;
+}
+
+/* Поле ввода */
+.field {
+  display: grid;
+  gap: 4px;
+}
+.input {
+  width: 9ch;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--separator-strong);
+  background: var(--bg-elevated);
+  color: var(--text);
+  font: inherit;
+  font-size: 19px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.input:focus-visible {
+  border-color: var(--accent);
+}
+
+/* Мини-таблица */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-small);
+  font-variant-numeric: tabular-nums;
+}
+.table th,
+.table td {
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--separator);
+}
+.table th {
+  color: var(--text-2);
+  font-weight: 600;
+  font-size: var(--fs-caption);
+}
+.tableWrap {
+  overflow-x: auto;
+  border-radius: var(--r-md);
+}
+/* .prose table добавляет внешние отступы — внутри виджетов они не нужны */
+.table.table {
+  display: table;
+  margin: 0;
+}
+.table.table th,
+.table.table td {
+  min-width: 0;
+  padding: 8px 10px;
+}
+
+.badgeOk,
+.badgeBad,
+.badgeWarn,
+.badgeNeutral {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 10px;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-caption);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.badgeOk {
+  background: var(--success-bg);
+  color: var(--success-text);
+}
+.badgeBad {
+  background: var(--danger-bg);
+  color: var(--danger-text);
+}
+.badgeWarn {
+  background: var(--warning-bg);
+  color: var(--warning-text);
+}
+.badgeNeutral {
+  background: var(--fill);
+  color: var(--text-2);
+}
+.muted {
+  color: var(--text-2);
+  font-size: var(--fs-small);
+}
+
+/* Обёртка для широких таблиц в тексте урока: прокрутка внутри, а не у страницы */
+.scroll {
+  overflow-x: auto;
+  max-width: 100%;
+  overscroll-behavior-x: contain;
+}
+
+/* Текст внутри виджетов не наследует отступы .prose */
+.stack.stack p {
+  margin: 0;
+}

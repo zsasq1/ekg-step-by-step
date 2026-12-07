@@ -1,0 +1,100 @@
+.svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-family: var(--font);
+}
+.vessel {
+  fill: var(--fill);
+  stroke: var(--separator-strong);
+  stroke-width: 1.2;
+}
+.chamber {
+  fill: var(--fill);
+}
+.outline {
+  fill: none;
+  stroke: var(--separator-strong);
+  stroke-width: 1.5;
+}
+.myo {
+  fill: var(--fill-strong);
+}
+.cavity {
+  fill: var(--bg-elevated);
+  stroke: var(--separator-strong);
+  stroke-width: 1.2;
+}
+.excP {
+  fill: var(--wave-p);
+}
+.excQ {
+  fill: var(--wave-qrs);
+}
+.excT {
+  fill: var(--wave-t);
+}
+.rail path {
+  fill: none;
+  stroke: var(--text-3);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-dasharray: 2 4;
+  opacity: 0.75;
+}
+.impulse {
+  fill: none;
+  stroke: var(--heart);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.impulseThin {
+  fill: none;
+  stroke: var(--heart);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+.node {
+  fill: var(--heart);
+  stroke: var(--bg-elevated);
+  stroke-width: 2;
+}
+.glow {
+  fill: var(--heart);
+}
+.chamberText {
+  font-size: 14px;
+  font-weight: 700;
+  fill: var(--text-3);
+}
+.chamberOn {
+  font-size: 14px;
+  font-weight: 800;
+  fill: var(--text);
+}
+.label text {
+  font-size: 13.5px;
+  font-weight: 500;
+  fill: var(--text-2);
+}
+.labelOn text {
+  font-size: 13.5px;
+  font-weight: 700;
+  fill: var(--heart-text);
+}
+.leader {
+  stroke: var(--text-3);
+  stroke-width: 1;
+  opacity: 0.6;
+}
+.labelOn .leader {
+  stroke: var(--heart);
+  stroke-width: 1.5;
+  opacity: 1;
+}
+.leaderDot {
+  fill: var(--text-3);
+}
+.labelOn .leaderDot {
+  fill: var(--heart);
+}

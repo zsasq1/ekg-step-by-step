@@ -1,0 +1,289 @@
+.root {
+  /* Реальные цвета электродов. Для жёлтого и чёрного подходящих токенов нет — это цвета самих электродов. */
+  --el-red: var(--danger);
+  --el-yellow: #ffcc00;
+  --el-green: var(--success);
+  --el-black: #1d1d1f;
+  display: grid;
+  gap: var(--s-5);
+  min-width: 0;
+}
+.top {
+  display: grid;
+  grid-template-columns: minmax(220px, 290px) minmax(0, 1fr);
+  gap: var(--s-5);
+  align-items: start;
+}
+@media (max-width: 760px) {
+  .top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.figureBox {
+  padding: var(--s-3) var(--s-3) var(--s-4);
+  border-radius: var(--r-lg);
+  background: var(--bg-elevated);
+  box-shadow: 0 0 0 1px var(--separator);
+}
+.body {
+  display: block;
+  width: 100%;
+  max-width: 290px;
+  height: auto;
+  margin-inline: auto;
+  font-family: var(--font);
+  overflow: hidden;
+}
+@media (max-width: 760px) {
+  .body {
+    max-width: 270px;
+  }
+}
+.figCaption {
+  margin: var(--s-2) 0 0 !important;
+  font-size: var(--fs-caption);
+  color: var(--text-2);
+  text-align: center;
+}
+.side {
+  display: grid;
+  gap: var(--s-4);
+  min-width: 0;
+}
+.groups {
+  display: grid;
+  gap: var(--s-3);
+}
+.groupRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3) var(--s-5);
+}
+.dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px var(--separator-strong);
+  flex: none;
+}
+
+/* ── Силуэт ── */
+.silhouette {
+  fill: var(--text-3);
+  stroke: var(--text-3);
+  stroke-width: 0;
+  opacity: 0.17;
+}
+.limb {
+  fill: none;
+  stroke-linecap: round;
+}
+.bone {
+  fill: none;
+  stroke: var(--fill-strong);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+.sternum {
+  fill: var(--fill-strong);
+}
+.heart {
+  fill: var(--heart);
+  opacity: 0.22;
+}
+.sideMark {
+  font-size: 15px;
+  font-weight: 700;
+  fill: var(--text-3);
+}
+
+/* ── Векторы и направляющие ── */
+.triangle {
+  fill: none;
+  stroke: var(--text-3);
+  stroke-width: 1.2;
+  stroke-dasharray: 4 4;
+  opacity: 0.7;
+}
+.vector {
+  stroke: var(--heart);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+.arrowHead {
+  fill: var(--heart);
+}
+.vectorLabel {
+  font-size: 15px;
+  font-weight: 800;
+  fill: var(--heart-text);
+  paint-order: stroke;
+  stroke: var(--bg-elevated);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+.combine {
+  stroke: var(--heart);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+  opacity: 0.7;
+}
+.central {
+  fill: var(--bg-elevated);
+  stroke: var(--heart);
+  stroke-width: 2;
+}
+.guide {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.2;
+  stroke-dasharray: 3 2.5;
+  vector-effect: non-scaling-stroke;
+}
+.guideText {
+  font-size: 6.5px;
+  font-weight: 600;
+  fill: var(--accent-text);
+  paint-order: stroke;
+  stroke: var(--bg-elevated);
+  stroke-width: 2px;
+  stroke-linejoin: round;
+}
+
+/* ── Электроды ── */
+.hit {
+  cursor: pointer;
+  outline: none;
+}
+.hitArea {
+  fill: transparent;
+}
+.hit:hover .hitArea {
+  fill: var(--fill);
+}
+.hit:focus-visible .hitArea {
+  fill: var(--info-bg);
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+.ring {
+  fill: none;
+  stroke: var(--heart);
+  stroke-width: 3;
+}
+.ringThin {
+  fill: none;
+  stroke: var(--heart);
+  stroke-width: 1.6;
+}
+.limbEl {
+  stroke: var(--text-3);
+  stroke-width: 1.5;
+}
+.limbLetter {
+  font-size: 13px;
+  font-weight: 800;
+  fill: #fff;
+  pointer-events: none;
+}
+.dark {
+  fill: #1d1d1f;
+}
+.chestEl {
+  fill: var(--bg-elevated);
+  stroke: var(--text-2);
+  stroke-width: 1.3;
+}
+.chestOn {
+  fill: var(--heart);
+  stroke: var(--heart);
+  stroke-width: 1.3;
+}
+.chestNum {
+  font-size: 7.5px;
+  font-weight: 700;
+  fill: var(--text);
+  pointer-events: none;
+}
+.chestNumOn {
+  font-size: 7.5px;
+  font-weight: 800;
+  fill: #fff;
+  pointer-events: none;
+}
+.badgePlus {
+  fill: var(--heart);
+}
+.badgeMinus {
+  fill: var(--bg-elevated);
+  stroke: var(--heart);
+  stroke-width: 1.8;
+}
+.badgePlusText {
+  font-size: 13px;
+  font-weight: 800;
+  fill: #fff;
+}
+.badgeMinusText {
+  font-size: 13px;
+  font-weight: 800;
+  fill: var(--heart-text);
+}
+
+/* ── Карточка ── */
+.cardHead {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.swatch {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  flex: none;
+  box-shadow: 0 0 0 1.5px var(--separator-strong);
+}
+.left {
+  display: grid;
+  gap: var(--s-4);
+  min-width: 0;
+}
+.planeBox {
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+  padding: var(--s-4) var(--s-3);
+  border-radius: var(--r-lg);
+  background: var(--bg-elevated);
+  box-shadow: 0 0 0 1px var(--separator);
+}
+.planeBox > svg {
+  max-width: 270px;
+}
+.planeCaption {
+  font-size: var(--fs-caption);
+  color: var(--text-2);
+  text-align: center;
+}
+.note {
+  color: var(--text-2);
+}
+.inlineChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+.pole {
+  font-weight: 500;
+  color: inherit;
+  opacity: 0.8;
+}
+.noStrip {
+  padding: var(--s-5);
+  border-radius: var(--r-md);
+  background: var(--bg-elevated);
+  box-shadow: 0 0 0 1px var(--separator);
+  color: var(--text-2);
+  font-size: var(--fs-small);
+}

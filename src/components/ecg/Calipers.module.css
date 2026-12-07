@@ -1,0 +1,180 @@
+.root {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  gap: var(--s-2);
+}
+.root > figure {
+  margin: 0;
+}
+
+/* ── Слой калипера внутри SVG */
+.layer {
+  font-family: var(--font);
+}
+.line {
+  stroke: var(--accent);
+  stroke-width: 1.5px;
+  pointer-events: none;
+}
+.lineTime {
+  stroke-width: 1.75px;
+}
+.lineActive {
+  stroke-width: 2.5px;
+}
+.amp .line {
+  stroke: var(--heart);
+}
+.hitX,
+.hitY {
+  fill: transparent;
+}
+.hitX {
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+.hitY {
+  cursor: ns-resize;
+  touch-action: pan-x;
+}
+.bracket line,
+.bracketLine {
+  stroke: var(--accent);
+  stroke-width: 1.5px;
+  pointer-events: none;
+}
+.bracketLine {
+  stroke: var(--heart);
+}
+.knob {
+  cursor: grab;
+  outline: none;
+  touch-action: none;
+}
+.knob:active {
+  cursor: grabbing;
+}
+.knob:focus {
+  outline: none;
+}
+.knobHit {
+  fill: transparent;
+}
+.dot {
+  fill: var(--accent);
+  stroke: var(--bg-elevated);
+  stroke-width: 2px;
+  transition: transform var(--dur-1) var(--ease-out);
+}
+.dotAmp {
+  fill: var(--heart);
+}
+.grip {
+  stroke: var(--on-accent);
+  stroke-width: 1.5px;
+  stroke-linecap: round;
+  fill: none;
+  pointer-events: none;
+}
+.focusRing,
+.focusRingRect {
+  fill: none;
+  stroke: var(--accent);
+  stroke-opacity: 0.4;
+  stroke-width: 4px;
+  opacity: 0;
+  pointer-events: none;
+}
+.knob:focus-visible .focusRing,
+.knob:focus-visible .focusRingRect {
+  opacity: 1;
+}
+.mover {
+  cursor: move;
+}
+.pill {
+  fill: var(--accent);
+}
+.ampPill {
+  fill: var(--heart);
+  pointer-events: none;
+}
+.pillText {
+  fill: var(--on-accent);
+  font-weight: 700;
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Панель под плёнкой */
+.panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-3);
+}
+.readout {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: var(--s-2);
+}
+.stat {
+  display: grid;
+  gap: 2px;
+  padding: 10px 14px;
+  border-radius: var(--r-md);
+  background: var(--bg-elevated);
+  box-shadow: 0 0 0 1px var(--separator);
+}
+.statLabel {
+  font-size: var(--fs-caption);
+  color: var(--text-2);
+  font-weight: 600;
+}
+.statValue {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+.statSub {
+  font-size: var(--fs-caption);
+  color: var(--text-3);
+}
+.nudges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.nudgeGroup {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.nudgeLabel {
+  font-size: var(--fs-caption);
+  color: var(--text-2);
+  font-weight: 600;
+  min-width: 56px;
+}
+.nudge {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--fill);
+  color: var(--text);
+  cursor: pointer;
+  font-size: 17px;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--dur-2), transform var(--dur-1) var(--ease-out);
+}
+.nudge:hover {
+  background: var(--fill-strong);
+}
+.nudge:active {
+  transform: scale(0.94);
+}

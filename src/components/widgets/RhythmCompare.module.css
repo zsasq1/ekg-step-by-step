@@ -1,0 +1,109 @@
+.root {
+  display: grid;
+  gap: var(--s-3);
+  min-width: 0;
+}
+.controls {
+  display: grid;
+  gap: var(--s-2);
+}
+.controlsRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-5);
+}
+/* Цели касания ≥ 44 px для сегментов переключателя */
+.seg {
+  max-width: 100%;
+  min-width: 0;
+}
+.seg [role='radio'] {
+  min-height: 44px;
+}
+.scroller {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  border-radius: var(--r-md);
+}
+.scroller:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.track {
+  display: grid;
+  gap: var(--s-3);
+}
+.ruler {
+  position: relative;
+  height: 18px;
+  font-size: var(--fs-caption);
+  color: var(--text-3);
+  border-bottom: 1px solid var(--separator);
+}
+.tick {
+  position: absolute;
+  bottom: 0;
+  transform: translateX(-1px);
+  padding: 0 0 2px 4px;
+  border-left: 1px solid var(--separator-strong);
+  line-height: 1;
+  white-space: nowrap;
+}
+.row {
+  display: grid;
+  gap: 6px;
+}
+.rowHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+.letter {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--fill);
+  font-size: var(--fs-caption);
+  font-weight: 700;
+  color: var(--text-2);
+  flex: none;
+  align-self: center;
+}
+.rowName {
+  font-weight: 600;
+}
+.rowNote {
+  font-size: var(--fs-small);
+  color: var(--text-2);
+}
+.track .strip {
+  margin: 0;
+}
+.rrLine {
+  font-size: var(--fs-small);
+  color: var(--text-2);
+}
+.note {
+  font-size: var(--fs-caption);
+  color: var(--text-3);
+}
+.diff {
+  display: grid;
+  gap: var(--s-2);
+}
+.diff > div {
+  margin: var(--s-2) 0 0;
+}
+.diff .takeaway {
+  margin: 0;
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-md);
+  background: var(--bg-elevated);
+  box-shadow: 0 0 0 1px var(--separator);
+  font-weight: 500;
+}

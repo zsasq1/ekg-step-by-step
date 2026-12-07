@@ -1,0 +1,27 @@
+.strips {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-2);
+}
+.strips > figure {
+  margin: 0;
+}
+.signs.signs {
+  margin: 8px 0 0;
+  padding-left: 1.2em;
+  display: grid;
+  gap: 4px;
+  font-size: var(--fs-small);
+}
+.signs.signs li {
+  margin: 0;
+}
+.more {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-top: 6px;
+  font-weight: 600;
+  font-size: var(--fs-small);
+}

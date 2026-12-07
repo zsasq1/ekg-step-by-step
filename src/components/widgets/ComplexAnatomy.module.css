@@ -1,0 +1,63 @@
+.root {
+  display: grid;
+  gap: var(--s-4);
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chip {
+  min-height: 40px;
+  min-width: 44px;
+  padding: 8px 14px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--separator-strong);
+  background: var(--bg-elevated);
+  font-weight: 600;
+  font-size: 15px;
+  cursor: pointer;
+  transition: background-color var(--dur-2), border-color var(--dur-2), color var(--dur-2), transform var(--dur-1);
+}
+.chip:hover {
+  border-color: var(--text-3);
+}
+.chip:active {
+  transform: scale(0.96);
+}
+.on {
+  background: var(--chip);
+  border-color: var(--chip);
+  color: #fff;
+}
+.card {
+  padding: var(--s-5);
+  border-radius: var(--r-lg);
+  background: var(--bg-elevated);
+  box-shadow: 0 0 0 1px var(--separator);
+}
+.name {
+  font-size: var(--fs-h3);
+  margin-bottom: 10px;
+}
+.dl {
+  margin: 0;
+  display: grid;
+  gap: 10px;
+}
+.dl dt {
+  font-size: var(--fs-caption);
+  color: var(--text-2);
+  font-weight: 600;
+}
+.dl dd {
+  margin: 2px 0 0;
+}
+.norms {
+  margin-top: var(--s-4);
+  border-top: 1px solid var(--separator);
+}
+.norms > div {
+  padding-left: 0;
+  padding-right: 0;
+}

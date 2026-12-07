@@ -1,0 +1,151 @@
+.page {
+  max-width: var(--w-content);
+  margin: 0 auto;
+  padding: var(--s-8) var(--gutter) 0;
+}
+.hero {
+  margin-bottom: var(--s-7);
+}
+.eyebrow {
+  color: var(--heart-text);
+  font-weight: 600;
+}
+.title {
+  font-size: var(--fs-display);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--tracking-display);
+  margin: 8px 0 16px;
+}
+.lead {
+  font-size: var(--fs-lead);
+  color: var(--text-2);
+  max-width: 720px;
+  line-height: 1.45;
+}
+.progressRow {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: var(--s-6);
+  padding: var(--s-4) var(--s-5);
+  border-radius: var(--r-lg);
+  background: var(--bg-alt);
+}
+.progressNum {
+  font-weight: 700;
+}
+.progressSub {
+  font-size: var(--fs-small);
+  color: var(--text-2);
+}
+.cta {
+  margin-left: auto;
+}
+.modules {
+  display: grid;
+  gap: var(--s-5);
+}
+.module {
+  border-radius: var(--r-xl);
+  background: var(--bg-alt);
+  padding: clamp(20px, 3vw, 32px);
+}
+.modHead {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 16px;
+  align-items: start;
+  margin-bottom: var(--s-4);
+}
+.modIcon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: var(--bg-elevated);
+  color: var(--heart);
+  box-shadow: var(--shadow-1);
+}
+.modNum {
+  font-size: var(--fs-caption);
+  color: var(--text-2);
+  font-weight: 600;
+}
+.modTitle {
+  font-size: var(--fs-h3);
+}
+.modSub {
+  color: var(--text-2);
+  font-size: var(--fs-small);
+  margin-top: 2px;
+}
+.lessons {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-radius: var(--r-lg);
+  background: var(--bg-elevated);
+  overflow: hidden;
+}
+.lessons li + li {
+  border-top: 1px solid var(--separator);
+}
+.lesson {
+  display: grid;
+  grid-template-columns: 28px 1fr auto;
+  gap: 12px;
+  align-items: center;
+  padding: 14px 16px;
+  color: var(--text);
+  text-decoration: none !important;
+  min-height: 56px;
+  transition: background-color var(--dur-2);
+}
+.lesson:hover {
+  background: var(--fill);
+}
+.lessonNo {
+  font-weight: 700;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+.lessonText {
+  display: grid;
+  min-width: 0;
+}
+.lessonTitle {
+  font-weight: 600;
+}
+.lessonSum {
+  font-size: var(--fs-caption);
+  color: var(--text-2);
+}
+.lessonMeta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-caption);
+  color: var(--text-3);
+}
+.done {
+  color: var(--success);
+  margin-left: 6px;
+}
+.todo {
+  color: var(--text-3);
+  margin-left: 6px;
+}
+@media (max-width: 560px) {
+  .modHead {
+    grid-template-columns: auto 1fr;
+  }
+  .modHead > :last-child {
+    display: none;
+  }
+  .cta {
+    margin-left: 0;
+    width: 100%;
+  }
+}

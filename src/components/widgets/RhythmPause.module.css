@@ -1,0 +1,59 @@
+.root {
+  display: grid;
+  gap: var(--s-3);
+  min-width: 0;
+}
+.seg {
+  max-width: 100%;
+  min-width: 0;
+}
+.seg [role='radio'] {
+  min-height: 44px;
+}
+.root .strip {
+  margin: 0;
+}
+.scroller {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  border-radius: var(--r-md);
+}
+.scroller:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.card {
+  padding: var(--s-4) var(--s-5);
+  border-radius: var(--r-lg);
+  background: var(--bg-elevated);
+  box-shadow: 0 0 0 1px var(--separator);
+  display: grid;
+  gap: 6px;
+}
+.verdict {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-body);
+}
+.full .verdict {
+  color: var(--success-text);
+}
+.part .verdict {
+  color: var(--accent-text);
+}
+.card .calc {
+  margin: 0;
+  font-size: var(--fs-small);
+  color: var(--text-2);
+  line-height: 1.5;
+}
+.card .calc strong {
+  color: var(--text);
+}
+.note {
+  margin-top: calc(-1 * var(--s-2));
+  font-size: var(--fs-caption);
+  color: var(--text-3);
+}

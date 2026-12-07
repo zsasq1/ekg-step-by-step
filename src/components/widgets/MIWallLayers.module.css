@@ -1,0 +1,123 @@
+.root {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-4);
+  min-width: 0;
+}
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-4);
+  align-items: center;
+}
+@media (min-width: 760px) {
+  .body {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+.fig {
+  margin: 0;
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+}
+.wall {
+  width: 100%;
+  max-width: 360px;
+  height: auto;
+}
+.myo {
+  fill: color-mix(in srgb, var(--heart) 10%, var(--bg-elevated));
+  stroke: var(--separator-strong);
+}
+.necrosis {
+  fill: var(--heart);
+}
+.nText {
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 700;
+  fill: var(--on-accent);
+}
+.electrode {
+  fill: var(--text-2);
+}
+.small {
+  font-family: var(--font);
+  font-size: 12px;
+  fill: var(--text-2);
+}
+.flow {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-dasharray: 4 4;
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 16px;
+  font-size: var(--fs-caption);
+  color: var(--text-2);
+}
+.legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.sw {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+}
+.swN {
+  background: var(--heart);
+}
+.swF {
+  height: 0;
+  border-top: 2px dashed var(--accent);
+  border-radius: 0;
+}
+.ecg {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+.ecg :global(figure) {
+  margin: 0;
+}
+.leadNote {
+  font-size: var(--fs-caption);
+  color: var(--text-3);
+}
+.card {
+  padding: var(--s-5);
+  border-radius: var(--r-lg);
+  background: var(--bg-elevated);
+  box-shadow: 0 0 0 1px var(--separator);
+}
+.card p {
+  margin: 0 0 var(--s-3);
+}
+.title {
+  font-size: var(--fs-h3);
+  margin: 0 0 6px;
+}
+.where {
+  font-weight: 600;
+}
+.dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: var(--s-3);
+}
+.dl dt {
+  font-size: var(--fs-caption);
+  color: var(--text-2);
+  font-weight: 600;
+}
+.dl dd {
+  margin: 2px 0 0;
+}

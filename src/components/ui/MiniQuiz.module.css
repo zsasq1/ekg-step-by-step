@@ -1,0 +1,147 @@
+.root {
+  margin: var(--s-7) 0 var(--s-5);
+  padding: clamp(20px, 3vw, 32px);
+  border-radius: var(--r-xl);
+  background: var(--bg-alt);
+}
+.header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: var(--s-4);
+}
+.title {
+  font-size: var(--fs-h3);
+}
+.counter {
+  color: var(--text-2);
+  font-size: var(--fs-small);
+  font-variant-numeric: tabular-nums;
+}
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s-6);
+  counter-reset: q;
+}
+.item {
+  min-width: 0;
+  counter-increment: q;
+  display: grid;
+  gap: 10px;
+}
+.q {
+  min-width: 0;
+  font-weight: 600;
+  font-size: 17px;
+}
+.q::before {
+  content: counter(q) '. ';
+  color: var(--text-3);
+}
+.hint {
+  font-size: var(--fs-caption);
+  color: var(--text-2);
+}
+.media {
+  min-width: 0;
+  margin: 4px 0;
+}
+.options {
+  min-width: 0;
+  display: grid;
+  gap: 8px;
+}
+.option {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--separator);
+  background: var(--bg-elevated);
+  text-align: left;
+  cursor: pointer;
+  line-height: 1.4;
+  transition: border-color var(--dur-2), background-color var(--dur-2), transform var(--dur-1);
+}
+.option:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+.option:active:not(:disabled) {
+  transform: scale(0.99);
+}
+.option:disabled {
+  cursor: default;
+}
+.marker {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--fill);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+.picked {
+  border-color: var(--accent);
+  background: var(--info-bg);
+}
+.correct {
+  border-color: var(--success);
+  background: var(--success-bg);
+}
+.correct .marker {
+  background: transparent;
+  color: var(--success-text);
+  font-size: 24px;
+}
+.wrong {
+  border-color: var(--danger);
+  background: var(--danger-bg);
+}
+.wrong .marker {
+  background: transparent;
+  color: var(--danger-text);
+  font-size: 24px;
+}
+.dim {
+  opacity: 0.6;
+}
+.feedback {
+  padding: 12px 14px;
+  border-radius: var(--r-md);
+  font-size: var(--fs-small);
+  line-height: 1.5;
+}
+.fbRight {
+  background: var(--success-bg);
+}
+.fbRight strong {
+  color: var(--success-text);
+}
+.fbWrong {
+  background: var(--warning-bg);
+}
+.fbWrong strong {
+  color: var(--warning-text);
+}
+.footer {
+  margin-top: var(--s-5);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.result {
+  font-size: 17px;
+}

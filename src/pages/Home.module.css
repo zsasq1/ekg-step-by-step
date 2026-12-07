@@ -1,0 +1,304 @@
+.page {
+  outline: none;
+}
+.hero {
+  max-width: var(--w-wide);
+  margin: 0 auto;
+  padding: clamp(56px, 10vw, 120px) var(--gutter) var(--s-7);
+  text-align: center;
+}
+.heroText {
+  max-width: 860px;
+  margin: 0 auto;
+}
+.eyebrow {
+  font-size: var(--fs-lead);
+  font-weight: 600;
+  color: var(--heart-text);
+}
+.heroTitle {
+  font-size: var(--fs-hero);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  margin: 12px 0 20px;
+}
+.gradient {
+  background: linear-gradient(90deg, var(--heart) 0%, #bf5af2 55%, var(--accent) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.heroLead {
+  font-size: var(--fs-lead);
+  color: var(--text-2);
+  max-width: 640px;
+  margin: 0 auto;
+  line-height: 1.45;
+}
+.ctas {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: var(--s-6);
+}
+.heroStrip {
+  max-width: 1040px;
+  margin: var(--s-7) auto 0;
+  text-align: left;
+}
+.stats {
+  max-width: var(--w-content);
+  margin: 0 auto;
+  padding: var(--s-5) var(--gutter);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--s-4);
+  text-align: center;
+}
+.statNum {
+  font-size: clamp(32px, 5vw, 56px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.statLabel {
+  color: var(--text-2);
+  font-size: var(--fs-small);
+}
+@media (max-width: 560px) {
+  .stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+.section {
+  max-width: var(--w-wide);
+  margin: 0 auto;
+  padding: clamp(64px, 10vw, 120px) var(--gutter) 0;
+}
+.h2 {
+  font-size: var(--fs-display);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--tracking-display);
+  text-align: center;
+}
+.h3 {
+  font-size: var(--fs-h2);
+}
+.sub {
+  text-align: center;
+  color: var(--text-2);
+  font-size: var(--fs-lead);
+  margin: 14px auto 0;
+  max-width: 640px;
+}
+.sticky {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: clamp(24px, 4vw, 64px);
+  margin-top: var(--s-7);
+}
+.stickyEcg {
+  position: relative;
+}
+.stickyInner {
+  position: sticky;
+  top: calc(var(--nav-h) + 32px);
+}
+.stepBadge {
+  display: inline-block;
+  font-weight: 600;
+  font-size: var(--fs-small);
+  padding: 6px 12px;
+  border-radius: var(--r-pill);
+  background: var(--fill);
+  margin-bottom: 4px;
+}
+.stepList {
+  list-style: none;
+  margin: 0;
+  padding: 10vh 0 20vh;
+  display: grid;
+  gap: 28vh;
+}
+.step {
+  opacity: 0.35;
+  transition: opacity var(--dur-3) var(--ease-out);
+}
+.stepActive {
+  opacity: 1;
+}
+.step h3 {
+  font-size: var(--fs-h2);
+  margin: 8px 0;
+}
+.step p {
+  color: var(--text-2);
+  font-size: var(--fs-lead);
+  line-height: 1.45;
+}
+.stepNum {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--heart);
+  color: #fff;
+  font-weight: 700;
+}
+@media (max-width: 900px) {
+  .sticky {
+    grid-template-columns: 1fr;
+  }
+  /* липкий блок должен ссылаться на всю сетку, а не на собственную обёртку */
+  .stickyEcg {
+    display: contents;
+  }
+  .stickyInner {
+    align-self: start;
+    top: var(--nav-h);
+    padding-top: 8px;
+    background: var(--bg);
+    padding-bottom: 8px;
+    z-index: 1;
+  }
+  .stepList {
+    padding: 4vh 0 10vh;
+    gap: 16vh;
+  }
+}
+.bento {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-4);
+  margin-top: var(--s-7);
+}
+.bentoWide {
+  grid-column: span 2;
+}
+@media (max-width: 860px) {
+  .bento {
+    grid-template-columns: 1fr;
+  }
+  .bentoWide {
+    grid-column: auto;
+  }
+}
+.bentoCard {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 240px;
+  padding: clamp(24px, 3vw, 36px);
+  border-radius: var(--r-xl);
+  background: var(--bg-alt);
+  color: var(--text);
+  text-decoration: none !important;
+  transition: transform var(--dur-3) var(--ease-out), box-shadow var(--dur-3) var(--ease-out);
+}
+.bentoCard:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-2);
+}
+.bentoIcon {
+  color: var(--heart);
+  margin-bottom: auto;
+}
+.bentoEcg {
+  margin: var(--s-4) 0 0;
+  border-radius: var(--r-md);
+  overflow: hidden;
+  pointer-events: none;
+}
+.bentoEcg figure {
+  margin: 0;
+}
+.bentoNum {
+  margin-top: var(--s-6);
+  font-size: var(--fs-caption);
+  color: var(--text-2);
+  font-weight: 600;
+}
+.bentoTitle {
+  font-size: var(--fs-h2);
+  margin: 4px 0 6px;
+}
+.bentoSub {
+  color: var(--text-2);
+  font-size: var(--fs-small);
+}
+.bentoMeta {
+  margin-top: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--accent-text);
+  font-size: var(--fs-small);
+  font-weight: 500;
+}
+.dark {
+  max-width: none;
+  margin-top: clamp(64px, 10vw, 120px);
+  padding: clamp(64px, 10vw, 120px) var(--gutter);
+  background: #000;
+  color: #f5f5f7;
+}
+.dark .sub {
+  color: #a1a1a6;
+}
+.darkInner {
+  max-width: var(--w-wide);
+  margin: 0 auto;
+}
+.tools {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--s-4);
+  margin-top: var(--s-7);
+}
+.tool {
+  display: block;
+  height: 100%;
+  padding: var(--s-6) var(--s-5);
+  border-radius: var(--r-xl);
+  background: #1c1c1e;
+  color: #f5f5f7;
+  text-decoration: none !important;
+  transition: background-color var(--dur-2);
+}
+.tool:hover {
+  background: #2c2c2e;
+}
+.tool h3 {
+  font-size: 21px;
+  margin: 16px 0 6px;
+}
+.tool p {
+  color: #a1a1a6;
+  font-size: var(--fs-small);
+}
+.toolIcon {
+  color: #ff375f;
+}
+.practice {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--s-4);
+}
+.practiceCard {
+  padding: clamp(28px, 4vw, 48px);
+  border-radius: var(--r-xl);
+  background: var(--bg-alt);
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+.practiceCard p {
+  color: var(--text-2);
+  font-size: var(--fs-lead);
+  margin-bottom: 8px;
+}
+.practiceIcon {
+  color: var(--heart);
+}

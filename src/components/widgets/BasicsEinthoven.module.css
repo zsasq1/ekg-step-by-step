@@ -1,0 +1,41 @@
+.root {
+  display: grid;
+  gap: var(--s-3);
+  min-width: 0;
+}
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2) var(--s-4);
+}
+.sum {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 10px;
+  font-size: var(--fs-small);
+  color: var(--text-2);
+}
+.eq {
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.01em;
+}
+.strips {
+  display: grid;
+  gap: var(--s-2);
+}
+.strips figure {
+  margin: 0;
+}
+.sumText {
+  font-family: var(--font);
+  font-weight: 700;
+  fill: var(--accent-text);
+  paint-order: stroke;
+  stroke: var(--paper-bg);
+  stroke-width: 3px;
+}

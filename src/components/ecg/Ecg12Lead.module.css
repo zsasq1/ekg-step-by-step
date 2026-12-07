@@ -1,0 +1,48 @@
+.figure {
+  margin: var(--s-5) 0;
+}
+.paper {
+  border-radius: var(--r-md);
+  overflow: hidden;
+  box-shadow: 0 0 0 1px var(--separator);
+}
+.lead {
+  font-family: var(--font);
+  font-size: 3.4px;
+  font-weight: 700;
+  fill: var(--text);
+}
+.list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.cell {
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px var(--separator);
+}
+.caption {
+  margin-top: 10px;
+  font-size: var(--fs-small);
+  color: var(--text-2);
+  display: grid;
+  gap: 6px;
+}
+.legend {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+}
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.note {
+  font-size: var(--fs-caption);
+  color: var(--text-3);
+}

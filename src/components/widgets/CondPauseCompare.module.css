@@ -1,0 +1,73 @@
+.root {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-4);
+  min-width: 0;
+}
+.root > [role='radiogroup'] {
+  justify-self: start;
+}
+.root figure {
+  margin: 0;
+}
+.bracket {
+  stroke: var(--wave-rr);
+  fill: none;
+}
+.pauseBracket {
+  stroke: var(--heart);
+  fill: none;
+}
+.bracketText {
+  font-family: var(--font);
+  font-weight: 700;
+  fill: var(--text);
+  stroke: none;
+}
+.ghost {
+  fill: none;
+  stroke: var(--wave-p);
+  stroke-width: 2;
+  stroke-dasharray: 4 3;
+}
+.ghostBox {
+  fill: var(--info-bg);
+  stroke: var(--wave-p);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+.ghostText {
+  font-family: var(--font);
+  font-weight: 700;
+  fill: var(--wave-p);
+}
+.ring {
+  fill: none;
+  stroke: var(--danger);
+  stroke-width: 2;
+}
+.blockText {
+  font-family: var(--font);
+  font-weight: 700;
+  fill: var(--danger-text);
+}
+.card {
+  padding: var(--s-5);
+  border-radius: var(--r-lg);
+  background: var(--bg-elevated);
+  box-shadow: 0 0 0 1px var(--separator);
+}
+.card p {
+  margin: 0 0 8px;
+}
+.card p:last-child {
+  margin-bottom: 0;
+}
+.title {
+  font-size: var(--fs-h3);
+  margin: 0 0 8px;
+}
+.where {
+  color: var(--text-2);
+  font-size: var(--fs-small);
+}

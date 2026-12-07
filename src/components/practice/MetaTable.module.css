@@ -1,0 +1,58 @@
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-small);
+  line-height: 1.4;
+}
+.caption {
+  text-align: left;
+  font-weight: 700;
+  font-size: 17px;
+  padding-bottom: 10px;
+  color: var(--text);
+}
+.table th,
+.table td {
+  padding: 10px 0;
+  vertical-align: top;
+  border-top: 1px solid var(--separator);
+  text-align: left;
+}
+.table th {
+  width: 40%;
+  padding-right: 16px;
+  font-weight: 500;
+  color: var(--text-2);
+}
+.table thead th {
+  color: var(--text);
+  font-weight: 700;
+  border-top: 0;
+}
+.cmp th,
+.cmp td {
+  padding-right: 14px;
+}
+.cmp th[scope='row'] {
+  width: 26%;
+}
+.cmp td {
+  width: 37%;
+}
+.scroll {
+  overflow-x: auto;
+  border-radius: 4px;
+}
+.cmp {
+  min-width: 560px;
+}
+.diff td {
+  color: var(--text);
+  font-weight: 600;
+}
+.diffMark {
+  display: inline-flex;
+  margin-left: 6px;
+  vertical-align: -2px;
+  color: var(--heart-text);
+}

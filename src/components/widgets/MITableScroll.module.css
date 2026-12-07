@@ -1,0 +1,20 @@
+.scroll {
+  overflow-x: auto;
+  margin: var(--s-5) 0;
+  border-radius: var(--r-md);
+  -webkit-overflow-scrolling: touch;
+}
+.scroll:focus-visible {
+  outline: none;
+  box-shadow: var(--ring);
+}
+.scroll > :global(table) {
+  margin: 0;
+  min-width: 520px;
+}
+@media (max-width: 480px) {
+  .scroll :global(th),
+  .scroll :global(td) {
+    padding: 8px 10px;
+  }
+}

@@ -1,0 +1,83 @@
+.wrap {
+  container-type: inline-size;
+  margin: var(--s-5) 0;
+}
+.wrap .table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-small);
+  line-height: 1.45;
+  margin: 0 !important;
+}
+.caption {
+  caption-side: top;
+  text-align: left;
+  font-weight: 600;
+  color: var(--text);
+  padding: 0 0 var(--s-2);
+}
+.wrap .table th,
+.wrap .table td {
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--separator);
+  vertical-align: top;
+}
+.wrap .table thead th {
+  font-weight: 600;
+  color: var(--text-2);
+  background: var(--bg-alt);
+}
+.wrap .table tbody th {
+  font-weight: 600;
+  color: var(--text);
+  background: transparent;
+  white-space: normal;
+}
+
+@container (max-width: 520px) {
+  .wrap .table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
+  .wrap .table,
+  .wrap .table tbody,
+  .wrap .table tr,
+  .wrap .table th,
+  .wrap .table td {
+    display: block;
+    width: 100%;
+  }
+  .wrap .table caption {
+    display: block;
+    width: 100%;
+  }
+  .wrap .table tr {
+    padding: var(--s-3) 0;
+    border-bottom: 1px solid var(--separator);
+  }
+  .wrap .table tbody th,
+  .wrap .table td {
+    border: 0;
+    padding: 2px 0;
+  }
+  .wrap .table tbody th {
+    padding-bottom: 4px;
+  }
+  .wrap .table td::before {
+    content: attr(data-label);
+    display: block;
+    font-size: var(--fs-caption);
+    font-weight: 600;
+    color: var(--text-3);
+  }
+  .wrap .table td[data-label='']::before {
+    display: none;
+  }
+  .wrap .table td + td {
+    margin-top: 6px;
+  }
+}

@@ -1,0 +1,87 @@
+.figure {
+  margin: var(--s-5) 0;
+}
+.flush {
+  margin: 0;
+}
+.scroller {
+  border-radius: var(--r-md);
+  overflow: hidden;
+  box-shadow: 0 0 0 1px var(--separator);
+  background: var(--paper-bg);
+}
+.scroll {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+}
+.svg {
+  display: block;
+  height: auto;
+  max-width: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.leadLabel {
+  font-family: var(--font);
+  font-weight: 700;
+  fill: var(--text);
+}
+.bandLabel {
+  font-family: var(--font);
+  font-weight: 700;
+}
+.bracketLabel {
+  font-family: var(--font);
+  font-weight: 700;
+}
+.pill {
+  fill: var(--bg-elevated);
+  stroke: var(--heart);
+}
+.pillText {
+  font-family: var(--font);
+  font-weight: 600;
+  fill: var(--heart-text);
+}
+.caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+.captionText {
+  font-size: var(--fs-small);
+  color: var(--text-2);
+  line-height: 1.45;
+  min-width: 0;
+  flex: 1 1 260px;
+}
+.note {
+  font-size: var(--fs-caption);
+  color: var(--text-3);
+  margin-top: 2px;
+}
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.play {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--fill);
+  cursor: pointer;
+  font-size: 18px;
+  transition: background-color var(--dur-2);
+}
+.play:hover {
+  background: var(--fill-strong);
+}

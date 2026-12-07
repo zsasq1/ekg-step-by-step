@@ -1,0 +1,214 @@
+.root {
+  display: grid;
+  gap: var(--s-4);
+  min-width: 0;
+}
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3) var(--s-5);
+  align-items: flex-end;
+}
+.control {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.stripBox {
+  border-radius: var(--r-md);
+  cursor: crosshair;
+  touch-action: manipulation;
+}
+.catcher {
+  cursor: crosshair;
+}
+.kbdHint {
+  margin: 0 !important;
+  font-size: var(--fs-caption);
+  color: var(--text-2);
+}
+
+/* ── Слои поверх плёнки ── */
+.cell {
+  fill: var(--accent);
+  fill-opacity: 0.22;
+  stroke: var(--accent);
+}
+.tag rect {
+  fill: var(--bg-elevated);
+  stroke: var(--accent);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+.tag text {
+  font-family: var(--font);
+  font-weight: 700;
+  fill: var(--accent-text);
+  font-variant-numeric: tabular-nums;
+}
+.calib line {
+  stroke: var(--accent);
+}
+.calibText {
+  font-family: var(--font);
+  font-weight: 700;
+  fill: var(--accent-text);
+}
+.second line {
+  stroke: var(--success-text);
+}
+.secondText {
+  font-family: var(--font);
+  font-weight: 700;
+  fill: var(--success-text);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Показания ── */
+.readout {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: var(--s-5);
+  align-items: center;
+  padding: var(--s-5);
+  border-radius: var(--r-lg);
+  background: var(--bg-elevated);
+  box-shadow: 0 0 0 1px var(--separator);
+}
+@media (max-width: 600px) {
+  .readout {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+  }
+}
+.zoom {
+  width: 100%;
+  max-width: 180px;
+  height: auto;
+  font-family: var(--font);
+}
+.zoomBg {
+  fill: var(--paper-bg);
+}
+.zoomMinor {
+  stroke: var(--paper-minor);
+  stroke-width: 1.2;
+}
+.zoomMajor {
+  fill: none;
+  stroke: var(--paper-major);
+  stroke-width: 2.5;
+}
+.zoomHi {
+  fill: var(--accent);
+  fill-opacity: 0.22;
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.dim line {
+  stroke: var(--text-2);
+  stroke-width: 1.5;
+}
+.dimText {
+  font-size: 15px;
+  font-weight: 700;
+  fill: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.dimUnit {
+  font-size: 12px;
+  fill: var(--text-2);
+}
+.stats {
+  display: grid;
+  gap: var(--s-3);
+  min-width: 0;
+}
+.statsHead {
+  font-weight: 700;
+  font-size: 19px;
+  letter-spacing: var(--tracking-heading);
+}
+.at {
+  font-weight: 500;
+  color: var(--text-2);
+  font-size: var(--fs-small);
+}
+.statGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-3);
+}
+@media (max-width: 720px) {
+  .statGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.stat {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: 'icon label' 'icon value';
+  column-gap: 10px;
+  align-items: center;
+  padding: 12px 14px;
+  border-radius: var(--r-md);
+  background: var(--bg-alt);
+}
+.statIcon {
+  grid-area: icon;
+  color: var(--accent);
+}
+.statLabel {
+  grid-area: label;
+  font-size: var(--fs-caption);
+  color: var(--text-2);
+  line-height: 1.3;
+}
+.statValue {
+  grid-area: value;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.where {
+  margin: 0 !important;
+  font-size: var(--fs-small);
+  color: var(--text-2);
+}
+
+/* ── Сравнение скоростей ── */
+.compare {
+  display: grid;
+  gap: var(--s-4);
+  margin: var(--s-5) 0;
+}
+.compareRows {
+  display: flex;
+  gap: var(--s-4);
+  align-items: flex-end;
+}
+.compareRow {
+  display: grid;
+  gap: 6px;
+  flex-basis: 0;
+  flex-shrink: 1;
+  min-width: 0;
+}
+.compareLabel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  font-weight: 700;
+}
+.compareSub {
+  font-weight: 500;
+  font-size: var(--fs-caption);
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+.compareCaption {
+  margin: 0 !important;
+  font-size: var(--fs-small);
+  color: var(--text-2);
+}

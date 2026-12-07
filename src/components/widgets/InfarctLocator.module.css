@@ -1,0 +1,352 @@
+.root {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-5);
+  min-width: 0;
+}
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--s-3);
+}
+
+.top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-5);
+}
+@media (min-width: 760px) {
+  .top {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+/* ── Сердце */
+.heartBox {
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+}
+.heart {
+  width: 100%;
+  max-width: 420px;
+  height: auto;
+  overflow: visible;
+}
+.heartHint {
+  margin: 0;
+  font-size: var(--fs-caption);
+  color: var(--text-3);
+  text-align: center;
+}
+.silhouette {
+  fill: color-mix(in srgb, var(--heart) 7%, var(--bg-elevated));
+  stroke: var(--separator-strong);
+  stroke-width: 1.5;
+}
+.rv {
+  fill: var(--fill);
+  stroke: none;
+}
+.rvText {
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 600;
+  fill: var(--text-3);
+}
+.vessel {
+  fill: none;
+  stroke: var(--fill-strong);
+  stroke-width: 18;
+  stroke-linecap: round;
+}
+.diaphragm {
+  fill: none;
+  stroke: var(--text-3);
+  stroke-width: 2;
+  stroke-dasharray: 6 5;
+}
+.dText {
+  font-family: var(--font);
+  font-size: 11px;
+  fill: var(--text-3);
+}
+.region {
+  fill: color-mix(in srgb, var(--heart) 16%, var(--bg-elevated));
+  stroke: color-mix(in srgb, var(--heart) 16%, var(--bg-elevated));
+  stroke-linecap: round;
+  transition: fill var(--dur-2) var(--ease-out), stroke var(--dur-2) var(--ease-out), opacity var(--dur-2);
+}
+path.region {
+  fill: none;
+}
+ellipse.region,
+circle.region {
+  stroke-width: 0;
+}
+.pickable {
+  cursor: pointer;
+}
+.pickable:hover {
+  opacity: 0.75;
+}
+.lit {
+  fill: var(--heart);
+  stroke: var(--heart);
+}
+path.lit {
+  fill: none;
+}
+.rLabel {
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 500;
+  fill: var(--text-2);
+  pointer-events: none;
+}
+.rLabelOn {
+  font-weight: 700;
+  fill: var(--heart-text);
+}
+.rLabelInside {
+  font-weight: 700;
+  fill: var(--on-accent);
+}
+.leader {
+  stroke: var(--text-3);
+  stroke-width: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .region {
+    transition: none;
+  }
+}
+
+/* ── Список локализаций */
+.side {
+  min-width: 0;
+}
+.list {
+  display: grid;
+  gap: 8px;
+}
+.locBtn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  padding: 10px 16px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--separator-strong);
+  background: var(--bg-elevated);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--dur-2), border-color var(--dur-2), transform var(--dur-1) var(--ease-out);
+}
+.locBtn:hover:not(:disabled) {
+  border-color: var(--text-3);
+}
+.locBtn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+.locBtn:disabled {
+  cursor: default;
+}
+.locOn {
+  border-color: var(--heart);
+  background: color-mix(in srgb, var(--heart) 9%, var(--bg-elevated));
+  box-shadow: inset 0 0 0 1px var(--heart);
+}
+.locName {
+  font-weight: 600;
+  font-size: 16px;
+}
+.locLeads {
+  flex: none;
+  font-size: var(--fs-small);
+  color: var(--text-2);
+}
+.ansRight {
+  border-color: var(--success);
+  background: var(--success-bg);
+}
+.ansWrong {
+  border-color: var(--danger);
+  background: var(--danger-bg);
+}
+.ansDim {
+  opacity: 0.5;
+}
+.ansIcon {
+  flex: none;
+  font-size: 20px;
+}
+.ansRight .ansIcon {
+  color: var(--success-text);
+}
+.ansWrong .ansIcon {
+  color: var(--danger-text);
+}
+
+.quiz {
+  display: grid;
+  gap: var(--s-3);
+}
+.quizQ {
+  margin: 0;
+  font-weight: 600;
+}
+
+/* ── Мини-сетка отведений */
+.gridFig {
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+.grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.chip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 2px 6px;
+  min-height: 44px;
+  padding: 4px 6px;
+  border-radius: var(--r-sm);
+  border: 2px solid transparent;
+  background: var(--fill);
+  color: var(--text-2);
+  font-size: 15px;
+  font-weight: 600;
+  margin: 0;
+}
+.chipLead {
+  font-variant-numeric: tabular-nums;
+}
+.chipTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.chipDirect {
+  background: var(--heart);
+  color: var(--on-accent);
+}
+.chipRecip {
+  background: var(--info-bg);
+  color: var(--accent-text);
+  border-color: var(--accent);
+  border-style: dashed;
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-size: var(--fs-caption);
+  color: var(--text-2);
+}
+.legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.sw {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+}
+.swDirect {
+  background: var(--heart);
+}
+.swRecip {
+  border: 2px dashed var(--accent);
+  background: var(--info-bg);
+}
+
+/* ── Карточка */
+.card {
+  padding: var(--s-5);
+  border-radius: var(--r-lg);
+  background: var(--bg-elevated);
+  box-shadow: 0 0 0 1px var(--separator);
+  display: grid;
+  gap: var(--s-3);
+}
+.cardTitle {
+  font-size: var(--fs-h3);
+  margin: 0;
+}
+.dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: var(--s-3);
+}
+.dl dt {
+  font-size: var(--fs-caption);
+  color: var(--text-2);
+  font-weight: 600;
+}
+.dl dd {
+  margin: 2px 0 0;
+}
+.pair {
+  margin: 0;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: var(--fs-small);
+  color: var(--text-2);
+}
+.pairIcon {
+  flex: none;
+  margin-top: 3px;
+  font-size: 15px;
+}
+.waiting {
+  margin: 0;
+  color: var(--text-2);
+}
+.fbRight,
+.fbWrong {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  padding: 10px 14px;
+  border-radius: var(--r-md);
+}
+.fbRight {
+  background: var(--success-bg);
+  color: var(--success-text);
+}
+.fbWrong {
+  background: var(--danger-bg);
+  color: var(--danger-text);
+}
+.fbRight > span,
+.fbWrong > span {
+  color: var(--text-2);
+  margin-left: auto;
+  font-size: var(--fs-small);
+}
+.next {
+  display: flex;
+  justify-content: flex-end;
+}

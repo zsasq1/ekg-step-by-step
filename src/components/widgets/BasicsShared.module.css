@@ -1,0 +1,103 @@
+/* Общие стили виджетов модуля «Основы» (PaperExplorer, ElectrodePlacement, ConductionAnimator и Basics*). */
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chipGroup {
+  display: grid;
+  gap: 6px;
+}
+.chipGroupLabel {
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  color: var(--text-2);
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 14px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--separator-strong);
+  background: var(--bg-elevated);
+  color: var(--text);
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 1.2;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--dur-2), border-color var(--dur-2), color var(--dur-2), transform var(--dur-1);
+}
+.chip:hover {
+  border-color: var(--text-3);
+}
+.chip:active {
+  transform: scale(0.96);
+}
+.chipOn {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--bg);
+}
+.chipOn:hover {
+  border-color: var(--text);
+}
+
+.card {
+  padding: var(--s-5);
+  border-radius: var(--r-lg);
+  background: var(--bg-elevated);
+  box-shadow: 0 0 0 1px var(--separator);
+  min-width: 0;
+}
+.cardTitle {
+  font-size: var(--fs-h3);
+  line-height: var(--lh-snug);
+  margin: 0;
+}
+.cardSub {
+  margin-top: 2px;
+  font-size: var(--fs-small);
+  color: var(--text-2);
+}
+.dl {
+  margin: var(--s-4) 0 0;
+  display: grid;
+  gap: 12px;
+}
+.dl dt {
+  font-size: var(--fs-caption);
+  color: var(--text-2);
+  font-weight: 600;
+}
+.dl dd {
+  margin: 2px 0 0;
+  font-size: var(--fs-small);
+  line-height: 1.5;
+}
+
+.stripTight > figure {
+  margin: 0;
+}
+
+.svgLabel {
+  font-family: var(--font);
+  fill: var(--text-2);
+}
+.svgLabelStrong {
+  font-family: var(--font);
+  font-weight: 700;
+  fill: var(--text);
+}
+
+/* Пояснение под основным текстом ячейки таблицы урока */
+.cellNote {
+  margin-top: 2px;
+  font-size: var(--fs-caption);
+  color: var(--text-2);
+}

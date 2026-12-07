@@ -1,0 +1,202 @@
+/* Дизайн-токены «ЭКГ. Шаг за шагом» — стиль Apple. Подробности: design-system/MASTER.md */
+:root {
+  color-scheme: light;
+
+  /* Поверхности */
+  --bg: #ffffff;
+  --bg-alt: #f5f5f7;
+  --bg-elevated: #ffffff;
+  --bg-inverse: #000000;
+  --surface-glass: rgba(255, 255, 255, 0.72);
+  --fill: rgba(120, 120, 128, 0.12);
+  --fill-strong: rgba(120, 120, 128, 0.2);
+
+  /* Текст */
+  --text: #1d1d1f;
+  --text-2: #6e6e73;
+  --text-3: #86868b;
+  --text-inverse: #f5f5f7;
+  --separator: rgba(0, 0, 0, 0.1);
+  --separator-strong: rgba(0, 0, 0, 0.18);
+
+  /* Акценты */
+  --accent: #0071e3; /* ссылки, основная кнопка */
+  --accent-hover: #0077ed;
+  --accent-text: #0066cc; /* ссылки в тексте (контраст ≥ 4.5:1) */
+  --on-accent: #ffffff;
+  --heart: #ff2d55; /* «сердечный» акцент бренда */
+  --heart-text: #d70040;
+
+  /* Семантика (всегда вместе с иконкой/текстом) */
+  --success: #34c759;
+  --success-text: #1f7a3a;
+  --success-bg: rgba(52, 199, 89, 0.12);
+  --warning: #ff9f0a;
+  --warning-text: #9a5a00;
+  --warning-bg: rgba(255, 159, 10, 0.14);
+  --danger: #ff3b30;
+  --danger-text: #c4180d;
+  --danger-bg: rgba(255, 59, 48, 0.1);
+  --info-bg: rgba(0, 113, 227, 0.08);
+
+  /* Подсветка элементов ЭКГ (цвет + подпись) */
+  --wave-p: #0a84ff;
+  --wave-pq: #64d2ff;
+  --wave-qrs: #ff2d55;
+  --wave-st: #bf5af2;
+  --wave-t: #ff9f0a;
+  --wave-qt: #30b0c7;
+  --wave-rr: #34c759;
+
+  /* ЭКГ-бумага */
+  --paper-bg: #fff7f7;
+  --paper-minor: #f7c9cf;
+  --paper-major: #ee8c99;
+  --trace: #1d1d1f;
+  --trace-head: #ff2d55;
+
+  /* Типографика */
+  --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Inter', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+
+  --fs-hero: clamp(44px, 8vw, 88px);
+  --fs-display: clamp(36px, 5.5vw, 64px);
+  --fs-h1: clamp(32px, 4.2vw, 48px);
+  --fs-h2: clamp(26px, 3vw, 34px);
+  --fs-h3: clamp(20px, 2.2vw, 24px);
+  --fs-lead: clamp(19px, 2vw, 21px);
+  --fs-body: 17px;
+  --fs-small: 15px;
+  --fs-caption: 13px;
+  --lh-tight: 1.08;
+  --lh-snug: 1.25;
+  --lh-body: 1.55;
+  --tracking-display: -0.022em;
+  --tracking-heading: -0.015em;
+
+  /* Отступы (сетка 4/8) */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+  --s-9: 96px;
+  --s-10: 128px;
+
+  /* Геометрия */
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 18px;
+  --r-xl: 28px;
+  --r-pill: 980px;
+  --w-content: 980px;
+  --w-wide: 1200px;
+  --w-read: 692px;
+  --nav-h: 52px;
+  --gutter: clamp(16px, 4vw, 32px);
+
+  /* Тени — минимально */
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 16px rgba(0, 0, 0, 0.06);
+  --shadow-2: 0 2px 6px rgba(0, 0, 0, 0.06), 0 16px 40px rgba(0, 0, 0, 0.1);
+  --ring: 0 0 0 4px rgba(0, 113, 227, 0.35);
+
+  /* Движение */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-1: 120ms;
+  --dur-2: 220ms;
+  --dur-3: 420ms;
+  --dur-4: 700ms;
+
+  /* Слои */
+  --z-sticky: 10;
+  --z-nav: 40;
+  --z-sheet: 100;
+  --z-toast: 1000;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --bg: #000000;
+    --bg-alt: #101012;
+    --bg-elevated: #1c1c1e;
+    --bg-inverse: #f5f5f7;
+    --surface-glass: rgba(22, 22, 23, 0.72);
+    --fill: rgba(120, 120, 128, 0.24);
+    --fill-strong: rgba(120, 120, 128, 0.36);
+    --text: #f5f5f7;
+    --text-2: #a1a1a6;
+    --text-3: #8e8e93;
+    --text-inverse: #1d1d1f;
+    --separator: rgba(255, 255, 255, 0.14);
+    --separator-strong: rgba(255, 255, 255, 0.24);
+    --accent: #0a84ff;
+    --accent-hover: #409cff;
+    --accent-text: #2997ff;
+    --heart: #ff375f;
+    --heart-text: #ff6482;
+    --success-text: #30d158;
+    --success-bg: rgba(48, 209, 88, 0.16);
+    --warning-text: #ffd60a;
+    --warning-bg: rgba(255, 214, 10, 0.14);
+    --danger-text: #ff6961;
+    --danger-bg: rgba(255, 69, 58, 0.16);
+    --info-bg: rgba(10, 132, 255, 0.14);
+    --paper-bg: #0b0b0c;
+    --paper-minor: #2a1519;
+    --paper-major: #5a2530;
+    --trace: #f5f5f7;
+    --trace-head: #ff375f;
+    --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.5), 0 4px 16px rgba(0, 0, 0, 0.4);
+    --shadow-2: 0 2px 6px rgba(0, 0, 0, 0.5), 0 16px 40px rgba(0, 0, 0, 0.6);
+    --ring: 0 0 0 4px rgba(10, 132, 255, 0.5);
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #000000;
+  --bg-alt: #101012;
+  --bg-elevated: #1c1c1e;
+  --bg-inverse: #f5f5f7;
+  --surface-glass: rgba(22, 22, 23, 0.72);
+  --fill: rgba(120, 120, 128, 0.24);
+  --fill-strong: rgba(120, 120, 128, 0.36);
+  --text: #f5f5f7;
+  --text-2: #a1a1a6;
+  --text-3: #8e8e93;
+  --text-inverse: #1d1d1f;
+  --separator: rgba(255, 255, 255, 0.14);
+  --separator-strong: rgba(255, 255, 255, 0.24);
+  --accent: #0a84ff;
+  --accent-hover: #409cff;
+  --accent-text: #2997ff;
+  --heart: #ff375f;
+  --heart-text: #ff6482;
+  --success-text: #30d158;
+  --success-bg: rgba(48, 209, 88, 0.16);
+  --warning-text: #ffd60a;
+  --warning-bg: rgba(255, 214, 10, 0.14);
+  --danger-text: #ff6961;
+  --danger-bg: rgba(255, 69, 58, 0.16);
+  --info-bg: rgba(10, 132, 255, 0.14);
+  --paper-bg: #0b0b0c;
+  --paper-minor: #2a1519;
+  --paper-major: #5a2530;
+  --trace: #f5f5f7;
+  --trace-head: #ff375f;
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.5), 0 4px 16px rgba(0, 0, 0, 0.4);
+  --shadow-2: 0 2px 6px rgba(0, 0, 0, 0.5), 0 16px 40px rgba(0, 0, 0, 0.6);
+  --ring: 0 0 0 4px rgba(10, 132, 255, 0.5);
+}
+
+/* «Мониторная» кривая в тёмной теме — включается переключателем */
+:root[data-trace='monitor'] {
+  --trace: #30d158;
+  --trace-head: #a6ffbf;
+}

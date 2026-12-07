@@ -1,0 +1,106 @@
+.root {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-4);
+  min-width: 0;
+}
+.root > [role='radiogroup'] {
+  justify-self: start;
+}
+.strips {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-3);
+}
+.strips figure {
+  margin: 0;
+}
+.threshold {
+  stroke: var(--warning);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+.thresholdText {
+  font-family: var(--font);
+  font-weight: 700;
+  fill: var(--warning-text);
+}
+.bracket {
+  stroke: var(--wave-p);
+  fill: none;
+}
+.bracketBad {
+  stroke: var(--danger);
+  fill: none;
+}
+.bracketText {
+  font-family: var(--font);
+  font-weight: 700;
+  fill: var(--text);
+  stroke: none;
+}
+.valText {
+  font-family: var(--font);
+  font-weight: 700;
+  fill: var(--text-2);
+}
+.badText {
+  font-family: var(--font);
+  font-weight: 700;
+  fill: var(--danger-text);
+}
+.phasePos,
+.phaseNeg {
+  font-family: var(--font);
+  font-weight: 800;
+  fill: var(--wave-p);
+}
+.card {
+  padding: var(--s-5);
+  border-radius: var(--r-lg);
+  background: var(--bg-elevated);
+  box-shadow: 0 0 0 1px var(--separator);
+}
+.dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 20px;
+}
+.dl dt {
+  font-size: var(--fs-caption);
+  color: var(--text-2);
+  font-weight: 600;
+}
+.dl dd {
+  margin: 2px 0 0;
+  font-weight: 600;
+}
+.ok {
+  color: var(--text);
+}
+.bad {
+  color: var(--danger-text);
+}
+.hint {
+  font-weight: 400;
+  font-size: var(--fs-small);
+  color: var(--text-2);
+}
+.verdict {
+  margin: var(--s-4) 0 6px;
+  font-weight: 700;
+  font-size: 17px;
+}
+.why {
+  margin: 0;
+  font-size: var(--fs-small);
+  color: var(--text-2);
+}
+
+@media (max-width: 560px) {
+  .strips,
+  .dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

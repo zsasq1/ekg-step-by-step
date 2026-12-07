@@ -1,0 +1,25 @@
+.root {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-4);
+  min-width: 0;
+}
+.card {
+  display: grid;
+}
+.order {
+  font-size: var(--fs-caption);
+  font-weight: 700;
+  color: var(--heart-text);
+  letter-spacing: 0.02em;
+}
+.src {
+  font-size: var(--fs-caption);
+  color: var(--text-3);
+  white-space: nowrap;
+}
+.demo {
+  color: var(--text-2);
+  font-size: var(--fs-caption);
+  white-space: nowrap;
+}

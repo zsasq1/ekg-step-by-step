@@ -1,0 +1,492 @@
+.page {
+  max-width: var(--w-wide);
+  margin: 0 auto;
+  padding: var(--s-7) var(--gutter) 0;
+  outline: none;
+}
+
+/* ── Шапка: статистика */
+.stats {
+  display: flex;
+  gap: 10px;
+  margin: 0;
+}
+.stats > div {
+  min-width: 128px;
+  padding: 12px 16px;
+  border-radius: var(--r-lg);
+  background: var(--bg-alt);
+}
+.stats dt {
+  font-size: var(--fs-caption);
+  color: var(--text-2);
+}
+.stats dd {
+  margin: 2px 0 0;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  flex-wrap: wrap;
+  margin-bottom: var(--s-5);
+}
+
+.empty {
+  min-height: 50vh;
+  display: grid;
+  place-items: center;
+  color: var(--text-2);
+}
+
+/* ── Рабочая область: ЭКГ + панель шагов */
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-5);
+  align-items: start;
+}
+@media (min-width: 1240px) {
+  .workspace {
+    grid-template-columns: minmax(0, 1fr) 380px;
+    gap: 24px;
+  }
+  .ecgCol {
+    padding: 16px;
+  }
+  .ecgCol {
+    position: sticky;
+    top: calc(var(--nav-h) + 16px);
+  }
+}
+
+.ecgCol {
+  min-width: 0;
+  padding: clamp(14px, 2vw, 20px);
+  border-radius: var(--r-xl);
+  background: var(--bg-alt);
+}
+.ecgCol > figure {
+  margin: 0;
+}
+.ecgHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+  min-height: 36px;
+}
+.ecgHeadText {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.caseTag {
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  color: var(--text-2);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.caseTitle {
+  font-weight: 700;
+}
+.stripHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: var(--s-4) 0 8px;
+}
+.stripTitle {
+  font-size: 17px;
+}
+.ecgCol .strip {
+  margin: 0;
+}
+
+/* ── Панель шагов */
+.panel {
+  min-width: 0;
+  padding: clamp(18px, 2.4vw, 24px);
+  border-radius: var(--r-xl);
+  background: var(--bg-alt);
+  display: grid;
+  gap: var(--s-4);
+}
+.stepForm {
+  display: grid;
+  gap: var(--s-4);
+}
+.stepHead {
+  display: grid;
+  gap: 4px;
+}
+.stepNo {
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  color: var(--heart-text);
+}
+.stepTitle {
+  font-size: var(--fs-h3);
+  outline: none;
+}
+.question {
+  font-size: 17px;
+  font-weight: 500;
+}
+.hintLine {
+  font-size: var(--fs-caption);
+  color: var(--text-2);
+}
+.live:empty {
+  display: none;
+}
+.where {
+  color: var(--text-2);
+}
+.parts {
+  list-style: none;
+  padding: 0 !important;
+  display: grid;
+  gap: 4px;
+}
+.parts li {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+}
+.parts li svg {
+  flex: none;
+  margin-top: 3px;
+}
+.okIcon {
+  color: var(--success-text);
+}
+.badIcon {
+  color: var(--danger-text);
+}
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.primary {
+  min-width: 180px;
+}
+.kbd {
+  font-size: 12px;
+  color: var(--text-3);
+}
+@media (hover: none) {
+  .kbd {
+    display: none;
+  }
+}
+@media (max-width: 480px) {
+  .primary {
+    width: 100%;
+  }
+}
+
+/* ── Индикатор шагов */
+.rail {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  position: relative;
+}
+.rail::before {
+  content: '';
+  position: absolute;
+  left: 7%;
+  right: 7%;
+  top: 50%;
+  height: 2px;
+  background: var(--separator);
+  transform: translateY(-50%);
+}
+.railItem {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.railDot {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--bg-elevated);
+  border: 1.5px solid var(--separator-strong);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+.railCur .railDot {
+  border-color: var(--accent);
+  color: var(--accent-text);
+  box-shadow: 0 0 0 4px var(--info-bg);
+}
+.railOk .railDot {
+  border-color: transparent;
+  background: var(--success-bg);
+  color: var(--success-text);
+  font-size: 22px;
+}
+.railBad .railDot {
+  border-color: transparent;
+  background: var(--danger-bg);
+  color: var(--danger-text);
+  font-size: 22px;
+}
+
+/* ── Варианты: подвопросы */
+.subStack {
+  display: grid;
+  gap: var(--s-4);
+}
+.subQ {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.subQ legend {
+  padding: 0;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+.hrField {
+  display: grid;
+  gap: 6px;
+}
+.hrLabel {
+  font-weight: 600;
+}
+.hrRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.hrInput {
+  width: 160px;
+  min-height: 52px;
+  padding: 10px 16px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--separator-strong);
+  background: var(--bg-elevated);
+  color: var(--text);
+  font: inherit;
+  font-size: 22px;
+  font-weight: 600;
+}
+.hrInput::placeholder {
+  color: var(--text-3);
+  font-weight: 400;
+  font-size: 17px;
+}
+.hrInput:focus-visible {
+  border-color: var(--accent);
+}
+.hrInput:disabled {
+  opacity: 0.7;
+}
+.hrUnit {
+  color: var(--text-2);
+}
+.orLine {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--fs-caption);
+  color: var(--text-2);
+}
+.orLine::before,
+.orLine::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--separator);
+}
+
+/* ── Протокол */
+.protocol {
+  border-top: 1px solid var(--separator);
+  padding-top: var(--s-4);
+}
+.protocolTitle {
+  font-size: 15px;
+  margin-bottom: 8px;
+}
+.protocolList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+}
+.protocolList li {
+  display: grid;
+  grid-template-columns: 18px 110px minmax(0, 1fr);
+  gap: 8px;
+  align-items: start;
+}
+.protocolList li svg {
+  margin-top: 2px;
+}
+.protocolStep {
+  color: var(--text-2);
+}
+.protocolAns {
+  min-width: 0;
+}
+
+/* ── Итоги */
+.summary {
+  display: grid;
+  gap: var(--s-5);
+}
+.scoreRow {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.score {
+  font-size: var(--fs-h3);
+  outline: none;
+}
+.scoreMsg {
+  color: var(--text-2);
+  font-size: var(--fs-small);
+}
+.reveal {
+  display: grid;
+  gap: 6px;
+  padding: var(--s-4);
+  border-radius: var(--r-lg);
+  background: var(--bg-elevated);
+}
+.groupBadge {
+  justify-self: start;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: var(--r-pill);
+  background: var(--fill);
+  color: var(--text-2);
+}
+.revealTitle {
+  font-size: 21px;
+}
+.revealSum {
+  color: var(--text-2);
+  font-size: var(--fs-small);
+}
+.conclusion {
+  padding: var(--s-4);
+  border-radius: var(--r-lg);
+  background: var(--info-bg);
+}
+.conclusionLabel {
+  font-size: var(--fs-caption);
+  font-weight: 700;
+  color: var(--accent-text);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 4px;
+}
+.h3 {
+  font-size: 17px;
+  margin-bottom: 8px;
+}
+.findings {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  font-size: var(--fs-small);
+}
+.findings li {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+.findIcon {
+  flex: none;
+  margin-top: 2px;
+  color: var(--heart);
+}
+.review {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.review li {
+  display: flex;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  background: var(--bg-elevated);
+  font-size: 14px;
+  line-height: 1.4;
+}
+.revIcon {
+  flex: none;
+  margin-top: 1px;
+}
+.revOk .revIcon {
+  color: var(--success-text);
+}
+.revBad .revIcon {
+  color: var(--danger-text);
+}
+.revText {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.revStep {
+  font-weight: 600;
+}
+.revYour {
+  color: var(--danger-text);
+}
+.summaryActions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+@media (max-width: 560px) {
+  .stats > div {
+    min-width: 0;
+    flex: 1;
+  }
+  .protocolList li {
+    grid-template-columns: 18px minmax(0, 1fr);
+  }
+  .protocolAns {
+    grid-column: 2;
+    color: var(--text-2);
+  }
+}

@@ -1,0 +1,168 @@
+.hex,
+.chest {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  font-family: var(--font);
+}
+.hex {
+  max-width: 420px;
+  margin-inline: auto;
+}
+.compact {
+  max-width: 240px;
+}
+.chest {
+  max-width: 420px;
+  margin-inline: auto;
+}
+
+/* ── Гексаксиальная система ── */
+.normalSector {
+  fill: var(--success-bg);
+}
+.sectorText {
+  font-size: 12px;
+  font-weight: 600;
+  fill: var(--success-text);
+}
+.ring {
+  fill: none;
+  stroke: var(--separator);
+  stroke-width: 1;
+}
+.axis {
+  stroke: var(--text-3);
+  stroke-width: 1.4;
+  opacity: 0.7;
+}
+.axisOn {
+  stroke: var(--heart);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+.pole {
+  fill: var(--text-3);
+}
+.poleOn {
+  fill: var(--heart);
+}
+.poleMinus {
+  fill: var(--bg-elevated);
+  stroke: var(--heart);
+  stroke-width: 2;
+}
+.center {
+  fill: var(--text);
+}
+.lead {
+  font-size: 15px;
+  font-weight: 700;
+  fill: var(--text);
+}
+.leadOn {
+  font-size: 16px;
+  font-weight: 800;
+  fill: var(--heart-text);
+}
+.deg {
+  font-size: 12px;
+  fill: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+.minusText {
+  font-size: 12px;
+  font-weight: 600;
+  fill: var(--text-2);
+}
+.compact .lead,
+.compact .leadOn {
+  font-size: 18px;
+}
+.compact .deg,
+.compact .minusText {
+  font-size: 15px;
+}
+
+.hit {
+  cursor: pointer;
+  outline: none;
+}
+.hitArea {
+  fill: transparent;
+}
+.hit:hover .hitArea {
+  fill: var(--fill);
+}
+.hit:focus-visible .hitArea {
+  fill: var(--info-bg);
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+
+/* ── Горизонтальный срез ── */
+.torso {
+  fill: var(--fill);
+  stroke: var(--separator-strong);
+  stroke-width: 1.5;
+}
+.bone {
+  fill: var(--fill-strong);
+}
+.boneLine {
+  fill: none;
+  stroke: var(--fill-strong);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.heart {
+  fill: var(--heart);
+  opacity: 0.16;
+}
+.lv {
+  fill: var(--heart);
+  opacity: 0.18;
+}
+.ray {
+  stroke: var(--text-3);
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+  opacity: 0.6;
+}
+.rayOn {
+  stroke: var(--heart);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+.el {
+  fill: var(--bg-elevated);
+  stroke: var(--text-3);
+  stroke-width: 2;
+}
+.elOn {
+  fill: var(--heart);
+  stroke: var(--bg-elevated);
+  stroke-width: 2;
+}
+.orient {
+  font-size: 12px;
+  fill: var(--text-3);
+}
+.orientStrong {
+  font-size: 14px;
+  font-weight: 700;
+  fill: var(--text-2);
+}
+
+.explorer {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: var(--s-5);
+  align-items: center;
+}
+@media (max-width: 720px) {
+  .explorer {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
