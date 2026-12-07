@@ -3,7 +3,7 @@
  * Источники: методичка, с. 90–91, 93–94; чек-лист, стр. 6, 13.
  */
 import { Link } from 'react-router-dom';
-import { EcgStrip, type StripGeometry } from '../../components/ecg/EcgStrip';
+import { EcgStrip, waveText, type StripGeometry } from '../../components/ecg/EcgStrip';
 import { Criteria, Interactive, KeyIdea, Lead, Norm, NormTable, Section, Src, Sub } from '../../components/lesson/LessonKit';
 import { Callout } from '../../components/ui/Callout';
 import { MiniQuiz } from '../../components/ui/MiniQuiz';
@@ -25,7 +25,7 @@ function pauseOverlay(g: StripGeometry) {
       <line x1={g.x(a)} x2={g.x(z)} y1={y} y2={y} strokeWidth={1.6} vectorEffect="non-scaling-stroke" />
       <line x1={g.x(a)} x2={g.x(a)} y1={y - g.px(5)} y2={y + g.px(5)} strokeWidth={1.6} vectorEffect="non-scaling-stroke" />
       <line x1={g.x(z)} x2={g.x(z)} y1={y - g.px(5)} y2={y + g.px(5)} strokeWidth={1.6} vectorEffect="non-scaling-stroke" />
-      <text x={(g.x(a) + g.x(z)) / 2} y={y - g.px(6)} fontSize={g.px(12)} fontWeight={700} textAnchor="middle" stroke="none">
+      <text x={(g.x(a) + g.x(z)) / 2} y={y - g.px(6)} fontSize={g.px(12)} fontWeight={700} textAnchor="middle" stroke="none" fill={waveText(color)}>
         {text}
       </text>
     </g>

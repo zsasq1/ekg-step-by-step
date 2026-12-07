@@ -88,10 +88,12 @@ export function MiniQuiz({ id, title = 'Проверьте себя', questions 
           const right = isChecked && [...chosen].sort().join() === [...asArr(qq.correct)].sort().join();
           return (
             <li key={i} className={s.item}>
-              <div className={s.q}>{qq.q}</div>
+              <div className={s.q} id={`${id}-q${i}`}>
+                {qq.q}
+              </div>
               {multi && <div className={s.hint}>Выберите все верные ответы</div>}
               {qq.media && <div className={s.media}>{qq.media}</div>}
-              <div className={s.options} role={multi ? 'group' : 'radiogroup'}>
+              <div className={s.options} role="group" aria-labelledby={`${id}-q${i}`}>
                 {qq.options.map((o, j) => {
                   const isCorrect = asArr(qq.correct).includes(j);
                   const picked = chosen.includes(j);
@@ -100,11 +102,14 @@ export function MiniQuiz({ id, title = 'Проверьте себя', questions 
                     <button
                       key={j}
                       type="button"
-                      role={multi ? 'checkbox' : 'radio'}
-                      aria-checked={picked}
-                      disabled={isChecked}
+                      // один ответ — обычная кнопка (нажатие сразу проверяет), несколько — флажки
+                      role={multi ? 'checkbox' : undefined}
+                      aria-checked={multi ? picked : undefined}
+                      aria-pressed={multi ? undefined : picked}
+                      // aria-disabled, а не disabled: фокус остаётся на нажатой кнопке
+                      aria-disabled={isChecked || undefined}
                       className={`${s.option} ${state}`}
-                      onClick={() => toggle(i, j, multi)}
+                      onClick={() => !isChecked && toggle(i, j, multi)}
                     >
                       <span className={s.marker} aria-hidden="true">
                         {isChecked && isCorrect ? <CheckCircle weight="fill" /> : isChecked && picked ? <XCircle weight="fill" /> : String.fromCharCode(1040 + j)}

@@ -6,7 +6,7 @@ import { CheckCircle, MinusCircle } from '@phosphor-icons/react';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { generate, getPreset, type LeadName, type Preset, type TimedBeat } from '../../ecg';
 import { fmtSec } from '../../ecg/measure';
-import { EcgStrip, type StripGeometry } from '../ecg/EcgStrip';
+import { EcgStrip, waveText, type StripGeometry } from '../ecg/EcgStrip';
 import { autoRange } from '../ecg/paper';
 import { SegmentedControl } from '../ui/SegmentedControl';
 import s from './RhythmPause.module.css';
@@ -107,7 +107,7 @@ export function RhythmPause({ options, duration = 5, initial }: Props) {
           <line x1={x1} x2={x2} y1={y} y2={y} strokeWidth={1.6} vectorEffect="non-scaling-stroke" />
           <line x1={x1} x2={x1} y1={y - g.px(5)} y2={y + g.px(5)} strokeWidth={1.6} vectorEffect="non-scaling-stroke" />
           <line x1={x2} x2={x2} y1={y - g.px(5)} y2={y + g.px(5)} strokeWidth={1.6} vectorEffect="non-scaling-stroke" />
-          <text x={tx} y={y - g.px(6)} fontSize={g.px(11.5)} fontWeight={700} textAnchor={anchor} stroke="none">
+          <text x={tx} y={y - g.px(6)} fontSize={g.px(11.5)} fontWeight={700} textAnchor={anchor} stroke="none" fill={waveText(color)}>
             {text}
           </text>
         </g>

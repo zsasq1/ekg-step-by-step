@@ -72,7 +72,7 @@ export function CondCompare({ variants, leads, label = 'Вариант', highlig
           const preset = getPreset(it.preset);
           return (
             <section key={it.preset} className={`${s.col} ${s[it.tone ?? 'neutral']}`} aria-label={typeof it.title === 'string' ? it.title : preset.title}>
-              <h4 className={s.title}>{it.title}</h4>
+              <h3 className={s.title}>{it.title}</h3>
               <div className={`${s.strips} ${leads.length > 1 ? s.two : ''}`}>
                 {leads.map((lead) => (
                   <EcgStrip

@@ -434,7 +434,7 @@ export function MIStageSlider({ initial = 'normal' }: { initial?: MIStageKey }) 
           {bands.map((b) => (
             <g key={b.k}>
               <rect x={x(b.a)} y={0} width={x(b.z) - x(b.a)} height={height} fill={WAVE_META[b.k].color} opacity={0.14} />
-              <text x={(x(b.a) + x(b.z)) / 2} y={px(20)} fontSize={px(14)} textAnchor="middle" className={s.bandLabel} fill={WAVE_META[b.k].color}>
+              <text x={(x(b.a) + x(b.z)) / 2} y={px(20)} fontSize={px(14)} textAnchor="middle" className={s.bandLabel} fill={WAVE_META[b.k].text}>
                 {b.label}
               </text>
             </g>
@@ -454,14 +454,14 @@ export function MIStageSlider({ initial = 'normal' }: { initial?: MIStageKey }) 
           {/* Q / QS */}
           <g className={`${s.anno} ${showQ && !moving ? s.annoOn : ''}`}>
             <circle cx={x(qT)} cy={y(qV)} r={px(4.5)} fill="var(--wave-qrs)" />
-            <text x={x(qT) - px(8)} y={y(qV) + px(6)} fontSize={px(16)} textAnchor="end" className={s.annoText} fill="var(--wave-qrs)">
+            <text x={x(qT) - px(8)} y={y(qV) + px(6)} fontSize={px(16)} textAnchor="end" className={s.annoText} fill="var(--wave-qrs-text)">
               {LEAD_INFO[lead].q}
             </text>
           </g>
           {/* Смещение ST */}
           <g className={`${s.anno} ${Math.abs(stMm) >= 1 && !moving ? s.annoOn : ''}`}>
             <line x1={x(m.qrsOff + 0.06)} x2={x(m.qrsOff + 0.06)} y1={baseline} y2={y(stLevel)} stroke="var(--wave-st)" strokeWidth={1.5} vectorEffect="non-scaling-stroke" />
-            <text x={x(m.qrsOff + 0.06) + px(6)} y={(baseline + y(stLevel)) / 2 + px(4)} fontSize={px(12)} className={s.annoSmall} fill="var(--wave-st)">
+            <text x={x(m.qrsOff + 0.06) + px(6)} y={(baseline + y(stLevel)) / 2 + px(4)} fontSize={px(12)} className={s.annoSmall} fill="var(--wave-st-text)">
               {fmtMm(stMm)} мм
             </text>
           </g>

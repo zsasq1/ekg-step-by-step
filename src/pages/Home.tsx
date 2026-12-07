@@ -3,23 +3,25 @@ import { motion, useReducedMotion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Ecg12Lead, type LeadHighlight } from '../components/ecg/Ecg12Lead';
-import { EcgStrip } from '../components/ecg/EcgStrip';
+import { EcgStrip, type WaveKey } from '../components/ecg/EcgStrip';
 import { ModuleIcon } from '../components/layout/ModuleIcon';
 import { Button } from '../components/ui/Button';
 import { Reveal } from '../components/ui/Reveal';
 import { ALL_LESSONS, COURSE } from '../content/course';
 import { PRESETS, getPreset, hasPreset } from '../ecg/presets';
+import { useMedia } from '../hooks/useMedia';
 import { useProgress } from '../store/progress';
 import s from './Home.module.css';
 
-const STEPS: Array<{ title: string; text: string; hl: LeadHighlight[] }> = [
-  { title: 'Ритм', text: 'Кто водитель ритма и правильный ли он? Ищем P перед каждым QRS во II отведении и сравниваем интервалы R-R.', hl: [{ leads: ['II'], tone: 'focus', label: 'Смотрим' }] },
-  { title: 'ЧСС', text: '60 / R-R, или 300 / число больших клеток при 25 мм/с. Норма по методичке — 60–90 в минуту.', hl: [{ leads: ['II'], tone: 'focus', label: 'Считаем R-R' }] },
-  { title: 'Электрическая ось', text: 'Сравниваем R в I, II, III: если RII > RI > RIII — положение нормальное.', hl: [{ leads: ['I', 'II', 'III', 'aVF'], tone: 'focus', label: 'Сравниваем R' }] },
-  { title: 'Гипертрофии', text: 'Предсердия — по зубцу P во II и V1, желудочки — по R и S в V1–V2 и V5–V6.', hl: [{ leads: ['II', 'V1', 'V2', 'V5', 'V6'], tone: 'focus', label: 'Смотрим P, R и S' }] },
-  { title: 'Блокады', text: 'PQ во II — для АВ-блокад, ширина и форма QRS в V1 и V6 — для блокад ножек пучка Гиса.', hl: [{ leads: ['II', 'V1', 'V6'], tone: 'focus', label: 'PQ и QRS' }] },
-  { title: 'Ишемия и инфаркт', text: 'Патологический Q, смещение ST и форма T — во всех отведениях, а по группе отведений — локализация.', hl: [{ leads: ['I', 'II', 'III', 'aVR', 'aVL', 'aVF', 'V1', 'V2', 'V3', 'V4', 'V5', 'V6'], tone: 'focus', label: 'ST и T везде' }] },
-  { title: 'Нарушения ритма', text: 'Экстрасистолы, фибрилляция, трепетание, пароксизмы — снова длинная полоса ритма.', hl: [{ leads: ['II', 'V1'], tone: 'focus', label: 'Ритмограмма' }] },
+/** wave — что подсветить на одном крупном отведении (узкий экран вместо 12 мелких). */
+const STEPS: Array<{ title: string; text: string; hl: LeadHighlight[]; wave: WaveKey[] }> = [
+  { title: 'Ритм', text: 'Кто водитель ритма и правильный ли он? Ищем P перед каждым QRS во II отведении и сравниваем интервалы R-R.', hl: [{ leads: ['II'], tone: 'focus', label: 'Смотрим' }], wave: ['P', 'RR'] },
+  { title: 'ЧСС', text: '60 / R-R, или 300 / число больших клеток при 25 мм/с. Норма по методичке — 60–90 в минуту.', hl: [{ leads: ['II'], tone: 'focus', label: 'Считаем R-R' }], wave: ['RR'] },
+  { title: 'Электрическая ось', text: 'Сравниваем R в I, II, III: если RII > RI > RIII — положение нормальное.', hl: [{ leads: ['I', 'II', 'III', 'aVF'], tone: 'focus', label: 'Сравниваем R' }], wave: ['QRS'] },
+  { title: 'Гипертрофии', text: 'Предсердия — по зубцу P во II и V1, желудочки — по R и S в V1–V2 и V5–V6.', hl: [{ leads: ['II', 'V1', 'V2', 'V5', 'V6'], tone: 'focus', label: 'Смотрим P, R и S' }], wave: ['P', 'QRS'] },
+  { title: 'Блокады', text: 'PQ во II — для АВ-блокад, ширина и форма QRS в V1 и V6 — для блокад ножек пучка Гиса.', hl: [{ leads: ['II', 'V1', 'V6'], tone: 'focus', label: 'PQ и QRS' }], wave: ['PQ', 'QRS'] },
+  { title: 'Ишемия и инфаркт', text: 'Патологический Q, смещение ST и форма T — во всех отведениях, а по группе отведений — локализация.', hl: [{ leads: ['I', 'II', 'III', 'aVR', 'aVL', 'aVF', 'V1', 'V2', 'V3', 'V4', 'V5', 'V6'], tone: 'focus', label: 'ST и T везде' }], wave: ['ST', 'T'] },
+  { title: 'Нарушения ритма', text: 'Экстрасистолы, фибрилляция, трепетание, пароксизмы — снова длинная полоса ритма.', hl: [{ leads: ['II', 'V1'], tone: 'focus', label: 'Ритмограмма' }], wave: ['RR'] },
 ];
 
 /** Широкие плитки bento: шахматный порядок 2+1 / 1+2 / 1+2 — без пустых ячеек при 6 модулях. */
@@ -103,7 +105,7 @@ export default function Home() {
         {[
           [String(COURSE.length), 'модулей'],
           [String(ALL_LESSONS.length), 'уроков'],
-          [String(Math.max(PRESETS.length, 40)) + '+', 'ЭКГ-примеров'],
+          [String(PRESETS.length), 'ЭКГ-примеров'],
           ['7', 'шагов расшифровки'],
         ].map(([n, l]) => (
           <div key={l} className={s.stat}>
@@ -191,6 +193,7 @@ export default function Home() {
 
 function StickySteps() {
   const [active, setActive] = useState(0);
+  const narrow = useMedia('(max-width: 700px)');
   const refs = useRef<Array<HTMLDivElement | null>>([]);
   useEffect(() => {
     // На мобильном ЭКГ прилипает сверху, поэтому «линия активации» ниже середины экрана
@@ -215,10 +218,20 @@ function StickySteps() {
       <div className={s.sticky}>
         <div className={s.stickyEcg}>
           <div className={s.stickyInner}>
-            <div className={s.stepBadge} aria-live="polite">
+            <div className={s.stepBadge}>
               Шаг {active + 1} из 7 · {STEPS[active].title}
             </div>
-            <Ecg12Lead preset="normal" highlight={STEPS[active].hl} hideNote layout="grid" />
+            {narrow ? (
+              <div className={s.stepLead}>
+                <div className={s.stepLeadName}>
+                  Отведение {STEPS[active].hl[0].leads[0]}
+                  {STEPS[active].hl[0].leads.length > 1 && <span> · также {STEPS[active].hl[0].leads.slice(1, 6).join(', ')}{STEPS[active].hl[0].leads.length > 6 ? '…' : ''}</span>}
+                </div>
+                <EcgStrip preset="normal" lead={STEPS[active].hl[0].leads[0]} duration={3} highlight={STEPS[active].wave} highlightBeat={1} flush />
+              </div>
+            ) : (
+              <Ecg12Lead preset="normal" highlight={STEPS[active].hl} hideNote layout="grid" />
+            )}
           </div>
         </div>
         <ol className={s.stepList}>

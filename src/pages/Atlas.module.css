@@ -144,7 +144,7 @@
   padding: 3px 10px;
   border-radius: var(--r-pill);
   background: var(--fill);
-  color: var(--text-2);
+  color: var(--text);
 }
 .cardLead {
   font-size: 12px;

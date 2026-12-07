@@ -94,10 +94,10 @@
   cursor: move;
 }
 .pill {
-  fill: var(--accent);
+  fill: var(--accent-fill);
 }
 .ampPill {
-  fill: var(--heart);
+  fill: var(--heart-fill);
   pointer-events: none;
 }
 .pillText {

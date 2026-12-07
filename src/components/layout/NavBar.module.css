@@ -1,18 +1,28 @@
 .bar {
   position: sticky;
   top: 0;
-  z-index: var(--z-nav);
+  /* выше нижней панели урока: открытое меню должно её перекрывать */
+  z-index: calc(var(--z-nav) + 1);
   height: var(--nav-h);
+  isolation: isolate;
+  border-bottom: 1px solid var(--separator);
+}
+/* Размытие — в псевдоэлементе: backdrop-filter на самой шапке сделал бы её
+   точкой отсчёта для position: fixed, и меню обрезалось бы до высоты шапки */
+.bar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   background: var(--surface-glass);
   -webkit-backdrop-filter: saturate(180%) blur(20px);
   backdrop-filter: saturate(180%) blur(20px);
-  border-bottom: 1px solid var(--separator);
 }
 .inner {
   max-width: var(--w-content);
   height: 100%;
   margin: 0 auto;
-  padding: 0 var(--gutter);
+  padding: 0 max(var(--gutter), env(safe-area-inset-right)) 0 max(var(--gutter), env(safe-area-inset-left));
   display: flex;
   align-items: center;
   gap: 16px;
@@ -83,7 +93,7 @@
   position: fixed;
   inset: var(--nav-h) 0 0 0;
   background: var(--bg);
-  padding: 16px var(--gutter) calc(32px + env(safe-area-inset-bottom));
+  padding: 16px max(var(--gutter), env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom)) max(var(--gutter), env(safe-area-inset-left));
   overflow-y: auto;
 }
 .sheet ul {

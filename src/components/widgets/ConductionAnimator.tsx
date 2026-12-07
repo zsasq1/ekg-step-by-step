@@ -8,7 +8,7 @@ import { useReducedMotion } from 'motion/react';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { generate, getPreset } from '../../ecg';
 import { Norm } from '../lesson/LessonKit';
-import { EcgStrip } from '../ecg/EcgStrip';
+import { EcgStrip, waveText } from '../ecg/EcgStrip';
 import { tracePath } from '../ecg/paper';
 import { Button } from '../ui/Button';
 import { SegmentedControl } from '../ui/SegmentedControl';
@@ -371,7 +371,7 @@ export function ConductionAnimator({ initialStage = 0 }: { initialStage?: number
                 return (
                   <g>
                     <rect x={g.x(a)} y={0} width={Math.max(0.4, g.x(b) - g.x(a))} height={g.height} fill={stage.color} opacity={0.16} />
-                    <text x={Math.max((g.x(a) + g.x(b)) / 2, g.px(44))} y={g.px(16)} fontSize={g.px(12)} textAnchor="middle" fontWeight={700} fill={stage.color} className={s.bandText}>
+                    <text x={Math.max((g.x(a) + g.x(b)) / 2, g.px(44))} y={g.px(16)} fontSize={g.px(12)} textAnchor="middle" fontWeight={700} fill={waveText(stage.color)} className={s.bandText}>
                       {stage.chip}
                     </text>
                     <path d={past} fill="none" stroke="var(--heart)" strokeWidth={2.6} vectorEffect="non-scaling-stroke" strokeLinejoin="round" strokeLinecap="round" />

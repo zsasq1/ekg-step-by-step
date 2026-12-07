@@ -70,9 +70,9 @@ button {
 }
 
 :focus-visible {
-  outline: none;
-  box-shadow: var(--ring);
-  border-radius: 8px;
+  /* Контур повторяет скругление элемента; --accent ≥ 3:1 к фону в обеих темах */
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 ::selection {
@@ -147,6 +147,19 @@ kbd {
     --paper-minor: #f2c4ca;
     --paper-major: #e48a97;
     --trace: #000;
+    --accent-text: #0066cc;
+    --heart-text: #d70040;
+    --heart-text-strong: #b8003a;
+    --success-text: #1f7a3a;
+    --warning-text: #9a5a00;
+    --danger-text: #c4180d;
+    --wave-p-text: #0058c4;
+    --wave-pq-text: #00708f;
+    --wave-qrs-text: #c4002f;
+    --wave-st-text: #7d33c0;
+    --wave-t-text: #8f5300;
+    --wave-qt-text: #00707f;
+    --wave-rr-text: #1a6e33;
   }
   .no-print,
   .skip-link {

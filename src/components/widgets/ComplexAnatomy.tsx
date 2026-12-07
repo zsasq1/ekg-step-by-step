@@ -159,7 +159,7 @@ export function ComplexAnatomy({ initial = 'P' }: { initial?: Element }) {
           markerT ? (
             <g>
               <circle cx={g.x(markerT.t)} cy={g.y(markerT.a * 1.02)} r={g.px(5)} fill="var(--wave-qrs)" />
-              <text x={g.x(markerT.t) + g.px(9)} y={g.y(markerT.a) + (markerT.a < 0 ? g.px(16) : -g.px(4))} fontSize={g.px(16)} fontWeight={700} fill="var(--wave-qrs)">
+              <text x={g.x(markerT.t) + g.px(9)} y={g.y(markerT.a) + (markerT.a < 0 ? g.px(16) : -g.px(4))} fontSize={g.px(16)} fontWeight={700} fill="var(--wave-qrs-text)">
                 {info.marker!.toUpperCase()}
               </text>
             </g>

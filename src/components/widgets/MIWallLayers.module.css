@@ -31,7 +31,7 @@
   stroke: var(--separator-strong);
 }
 .necrosis {
-  fill: var(--heart);
+  fill: var(--heart-fill);
 }
 .nText {
   font-family: var(--font);

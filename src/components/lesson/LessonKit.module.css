@@ -32,7 +32,7 @@
   font-weight: 700;
   letter-spacing: var(--tracking-heading);
   margin: var(--s-7) 0;
-  background: linear-gradient(90deg, var(--heart), #bf5af2 60%, var(--accent));
+  background: linear-gradient(90deg, var(--heart), var(--wave-st) 60%, var(--accent));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -218,8 +218,8 @@
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--heart-text);
-  background: rgba(255, 45, 85, 0.1);
+  color: var(--heart-text-strong);
+  background: color-mix(in srgb, var(--heart) 10%, transparent);
   padding: 3px 8px;
   border-radius: var(--r-pill);
 }

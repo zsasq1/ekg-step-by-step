@@ -27,7 +27,7 @@
 .pLabel {
   font-family: var(--font);
   font-weight: 700;
-  fill: var(--wave-p);
+  fill: var(--wave-p-text);
 }
 .pq {
   stroke: var(--accent);

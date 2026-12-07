@@ -36,6 +36,7 @@ import type { LeadName, Preset, PresetGroup } from '../ecg/model';
 import { GROUP_LABEL, PRESETS, getPreset, hasPreset } from '../ecg/presets';
 import { useProgress } from '../store/progress';
 import s from './Trainer.module.css';
+import { useMedia } from '../hooks/useMedia';
 
 type GroupFilter = 'all' | PresetGroup;
 const GROUPS = Object.keys(GROUP_LABEL) as PresetGroup[];
@@ -126,19 +127,6 @@ export default function TrainerPage() {
 
 // ───────────────────────── Сессия одной ЭКГ ─────────────────────────
 
-function useMedia(query: string) {
-  const get = () => typeof window !== 'undefined' && window.matchMedia(query).matches;
-  const [match, setMatch] = useState(get);
-  useEffect(() => {
-    const mq = window.matchMedia(query);
-    const on = () => setMatch(mq.matches);
-    on();
-    mq.addEventListener('change', on);
-    return () => mq.removeEventListener('change', on);
-  }, [query]);
-  return match;
-}
-
 function TrainerSession({ preset, caseNo, onNext, canShuffle }: { preset: Preset; caseNo: number; onNext: () => void; canShuffle: boolean }) {
   const m = preset.meta;
   const recordTrainer = useProgress((st) => st.recordTrainer);
@@ -151,7 +139,7 @@ function TrainerSession({ preset, caseNo, onNext, canShuffle }: { preset: Preset
   const firstRender = useRef(true);
   const reduceMotion = useReducedMotion();
   // В двухколоночном режиме колонка ЭКГ ≈ 700 px — принудительно классическая сетка 3×4.
-  const wide = useMedia('(min-width: 1240px)');
+  const wide = useMedia('(min-width: 600px)');
 
   const finished = stepIdx >= STEPS.length;
   const step = STEPS[Math.min(stepIdx, STEPS.length - 1)];
@@ -466,7 +454,7 @@ function StepVerdict({ result, where, keyLeads }: { result: StepResult; where: s
         <ul className={s.parts}>
           {result.parts!.map((p) => (
             <li key={p.label}>
-              {p.ok ? <CheckCircle size={16} weight="fill" className={s.okIcon} aria-label="верно" /> : <XCircle size={16} weight="fill" className={s.badIcon} aria-label="неверно" />}
+              {p.ok ? <CheckCircle size={16} weight="fill" className={s.okIcon} role="img" aria-hidden={false} aria-label="верно" /> : <XCircle size={16} weight="fill" className={s.badIcon} role="img" aria-hidden={false} aria-label="неверно" />}
               <span>
                 <strong>{p.label}:</strong> {p.ok ? p.your : `${p.your} → правильно: ${p.correct}`}
               </span>
@@ -524,7 +512,7 @@ function Protocol({ results }: { results: Array<StepResult | null> }) {
           if (!r) return null;
           return (
             <li key={st.id}>
-              {r.ok ? <CheckCircle size={18} weight="fill" className={s.okIcon} aria-label="верно" /> : <XCircle size={18} weight="fill" className={s.badIcon} aria-label="неверно" />}
+              {r.ok ? <CheckCircle size={18} weight="fill" className={s.okIcon} role="img" aria-hidden={false} aria-label="верно" /> : <XCircle size={18} weight="fill" className={s.badIcon} role="img" aria-hidden={false} aria-label="неверно" />}
               <span className={s.protocolStep}>{st.title}</span>
               <span className={s.protocolAns}>{r.ok ? r.correct : r.your}</span>
             </li>
@@ -597,7 +585,7 @@ function Summary({
             return (
               <li key={st.id} className={r.ok ? s.revOk : s.revBad}>
                 <span className={s.revIcon}>
-                  {r.ok ? <CheckCircle size={20} weight="fill" aria-label="верно" /> : <XCircle size={20} weight="fill" aria-label="неверно" />}
+                  {r.ok ? <CheckCircle size={20} weight="fill" role="img" aria-hidden={false} aria-label="верно" /> : <XCircle size={20} weight="fill" role="img" aria-hidden={false} aria-label="неверно" />}
                 </span>
                 <span className={s.revText}>
                   <span className={s.revStep}>

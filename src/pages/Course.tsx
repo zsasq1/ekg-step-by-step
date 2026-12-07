@@ -13,7 +13,7 @@ export default function CoursePage() {
   const doneCount = ALL_LESSONS.filter((l) => completed[l.id]).length;
   const nextLesson = ALL_LESSONS.find((l) => !completed[l.id]) ?? ALL_LESSONS[0];
   return (
-    <main id="main" className={s.page}>
+    <main id="main" tabIndex={-1} className={s.page}>
       <header className={s.hero}>
         <div className={s.eyebrow}>Программа курса</div>
         <h1 className={s.title}>От миллиметровки до инфаркта.</h1>
@@ -66,7 +66,7 @@ export default function CoursePage() {
                         <span className={s.lessonMeta}>
                           <Clock size={14} aria-hidden="true" /> {l.minutes}
                           {completed[l.id] ? (
-                            <CheckCircle size={20} weight="fill" className={s.done} aria-label="пройден" />
+                            <CheckCircle size={20} weight="fill" className={s.done} role="img" aria-hidden={false} aria-label="пройден" />
                           ) : (
                             <Circle size={20} className={s.todo} aria-hidden="true" />
                           )}

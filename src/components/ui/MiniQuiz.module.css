@@ -70,13 +70,13 @@
   line-height: 1.4;
   transition: border-color var(--dur-2), background-color var(--dur-2), transform var(--dur-1);
 }
-.option:hover:not(:disabled) {
+.option:hover:not([aria-disabled='true']) {
   border-color: var(--accent);
 }
-.option:active:not(:disabled) {
+.option:active:not([aria-disabled='true']) {
   transform: scale(0.99);
 }
-.option:disabled {
+.option[aria-disabled='true'] {
   cursor: default;
 }
 .marker {
@@ -89,7 +89,7 @@
   background: var(--fill);
   font-size: 13px;
   font-weight: 600;
-  color: var(--text-2);
+  color: var(--text);
 }
 .picked {
   border-color: var(--accent);
@@ -114,7 +114,7 @@
   font-size: 24px;
 }
 .dim {
-  opacity: 0.6;
+  color: var(--text-2);
 }
 .feedback {
   padding: 12px 14px;

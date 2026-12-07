@@ -42,21 +42,11 @@
   color: var(--warning-text);
 }
 .mnemonic {
-  background: rgba(191, 90, 242, 0.1);
+  background: color-mix(in srgb, var(--wave-st) 10%, transparent);
 }
 .mnemonic .icon,
 .mnemonic .title {
-  color: #8e3fd1;
-}
-:global([data-theme='dark']) .mnemonic .icon,
-:global([data-theme='dark']) .mnemonic .title {
-  color: #da8fff;
-}
-@media (prefers-color-scheme: dark) {
-  :global(:root:not([data-theme='light'])) .mnemonic .icon,
-  :global(:root:not([data-theme='light'])) .mnemonic .title {
-    color: #da8fff;
-  }
+  color: var(--wave-st-text);
 }
 .tip {
   background: var(--info-bg);

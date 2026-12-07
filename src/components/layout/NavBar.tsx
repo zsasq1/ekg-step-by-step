@@ -1,6 +1,6 @@
 import { List, Moon, Sun, X } from '@phosphor-icons/react';
 import { AnimatePresence, motion } from 'motion/react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { useProgress } from '../../store/progress';
 import { BrandMark } from './BrandMark';
@@ -14,21 +14,39 @@ const LINKS = [
   { to: '/cheatsheet', label: 'Шпаргалка' },
 ];
 
+/** Пока открыто меню, всё, что под ним, недоступно для Tab и скринридера. */
+function setBackgroundInert(on: boolean) {
+  document.querySelectorAll<HTMLElement>('main, footer, [data-lesson-bar]').forEach((el) => {
+    el.inert = on;
+  });
+}
+
 /** Глобальная навигация: полупрозрачная панель с размытием (как на apple.com). */
 export function NavBar() {
   const [open, setOpen] = useState(false);
   const loc = useLocation();
   const theme = useProgress((st) => st.theme);
   const setTheme = useProgress((st) => st.setTheme);
+  const btnRef = useRef<HTMLButtonElement>(null);
+  const sheetRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => setOpen(false), [loc.pathname]);
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setOpen(false);
+      btnRef.current?.focus();
+    };
     window.addEventListener('keydown', onKey);
     document.body.style.overflow = 'hidden';
+    setBackgroundInert(true);
+    // фокус на первую ссылку меню
+    requestAnimationFrame(() => sheetRef.current?.querySelector<HTMLElement>('a')?.focus());
     return () => {
       window.removeEventListener('keydown', onKey);
       document.body.style.overflow = '';
+      setBackgroundInert(false);
     };
   }, [open]);
 
@@ -57,6 +75,7 @@ export function NavBar() {
             {isDark ? <Sun size={18} /> : <Moon size={18} />}
           </button>
           <button
+            ref={btnRef}
             type="button"
             className={`${s.icon} ${s.menuBtn}`}
             onClick={() => setOpen((o) => !o)}
@@ -71,6 +90,7 @@ export function NavBar() {
       <AnimatePresence>
         {open && (
           <motion.div
+            ref={sheetRef}
             id="mobile-menu"
             className={s.sheet}
             initial={{ opacity: 0, y: -8 }}
@@ -78,15 +98,17 @@ export function NavBar() {
             exit={{ opacity: 0, y: -8, transition: { duration: 0.15 } }}
             transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
           >
-            <ul>
-              {[{ to: '/', label: 'Главная' }, ...LINKS].map((l, i) => (
-                <motion.li key={l.to} initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.03 * i }}>
-                  <NavLink to={l.to} end className={({ isActive }) => `${s.sheetLink} ${isActive ? s.active : ''}`}>
-                    {l.label}
-                  </NavLink>
-                </motion.li>
-              ))}
-            </ul>
+            <nav aria-label="Меню">
+              <ul>
+                {[{ to: '/', label: 'Главная' }, ...LINKS].map((l, i) => (
+                  <motion.li key={l.to} initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.03 * i }}>
+                    <NavLink to={l.to} end onClick={() => setOpen(false)} className={({ isActive }) => `${s.sheetLink} ${isActive ? s.active : ''}`}>
+                      {l.label}
+                    </NavLink>
+                  </motion.li>
+                ))}
+              </ul>
+            </nav>
           </motion.div>
         )}
       </AnimatePresence>

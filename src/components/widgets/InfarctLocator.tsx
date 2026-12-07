@@ -4,7 +4,7 @@
  * Реципрокные пары — методичка, с. 110: I ↔ III, aVL ↔ aVF, III ↔ грудные.
  */
 import { ArrowDown, ArrowRight, ArrowUp, BookOpen, CheckCircle, XCircle } from '@phosphor-icons/react';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useId } from 'react';
 import { sinus, type LeadName, type Preset } from '../../ecg';
 import { acuteMIMorph } from '../../ecg/presets/ischemia';
 import { MI_LOCALIZATION } from '../../content/norms';
@@ -46,8 +46,8 @@ const REGIONS_CHECKLIST_OVERRIDE: Record<string, MIRegion[]> = { Боковой:
 const PAIR: Record<Source, Record<string, string>> = {
   methodichka: {
     Передний: 'в чек-листе ближе всего «передневерхушечный» (V3–V4)',
-    'Передне-перегородочный': 'в чек-листе это «переднеперегородочный» (V1–V2) + «передневерхушечный» (V3–V4); пометка ✍︎: «V1, V2, V3 — переднеперегородочный»',
-    'Передне-боковой': 'в чек-листе «переднебоковой» — V5–V6, а I, aVL выделены в «боковой»; пометка ✍︎: «V4, V5, V6 — переднебоковой»',
+    'Передне-перегородочный': 'в чек-листе это «переднеперегородочный» (V1–V2) + «передневерхушечный» (V3–V4); рукописная пометка: «V1, V2, V3 — переднеперегородочный»',
+    'Передне-боковой': 'в чек-листе «переднебоковой» — V5–V6, а I, aVL выделены в «боковой»; рукописная пометка: «V4, V5, V6 — переднебоковой»',
     Нижний: 'в чек-листе — «заднедиафрагмальный (нижний)», те же II, III, aVF',
     Боковой: 'в чек-листе «боковой» — только I, aVL; V5–V6 названы «переднебоковым»',
   },
@@ -260,6 +260,7 @@ export function InfarctLocator() {
   const [mode, setMode] = useState<Mode>('learn');
   const locs = LOCS[source];
   const [sel, setSel] = useState(0);
+  const qId = `${useId()}-q`;
   const loc = locs[Math.min(sel, locs.length - 1)];
 
   // Тренировка
@@ -357,9 +358,21 @@ export function InfarctLocator() {
 
         <div className={s.side}>
           {mode === 'learn' ? (
-            <div className={s.list} role="radiogroup" aria-label={`Локализация ИМ — ${source === 'methodichka' ? 'по методичке' : 'по чек-листу'}`}>
+            <div
+              className={s.list}
+              role="radiogroup"
+              aria-label={`Локализация ИМ — ${source === 'methodichka' ? 'по методичке' : 'по чек-листу'}`}
+              onKeyDown={(e) => {
+                const d = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 0;
+                if (!d) return;
+                e.preventDefault();
+                const j = (sel + d + locs.length) % locs.length;
+                setSel(j);
+                (e.currentTarget.children[j] as HTMLElement | undefined)?.focus();
+              }}
+            >
               {locs.map((l, i) => (
-                <button key={l.name} type="button" role="radio" aria-checked={i === sel} className={`${s.locBtn} ${i === sel ? s.locOn : ''}`} onClick={() => setSel(i)}>
+                <button key={l.name} type="button" role="radio" aria-checked={i === sel} tabIndex={i === sel ? 0 : -1} className={`${s.locBtn} ${i === sel ? s.locOn : ''}`} onClick={() => setSel(i)}>
                   <span className={s.locName}>{l.name}</span>
                   <span className={`${s.locLeads} num`}>{l.leadsText}</span>
                 </button>
@@ -367,15 +380,15 @@ export function InfarctLocator() {
             </div>
           ) : (
             <div className={s.quiz}>
-              <p className={s.quizQ}>
+              <p className={s.quizQ} id={qId}>
                 Подъём ST и Q — в отведениях, выделенных красным. Какая это локализация{source === 'checklist' ? ' по чек-листу' : ' по методичке'}?
               </p>
               <LeadGrid direct={qLoc.leads} reciprocal={qLoc.reciprocal} caption="Отведения с изменениями" />
-              <div className={s.list} role="group" aria-label="Варианты ответа">
+              <div className={s.list} role="group" aria-labelledby={qId}>
                 {locs.map((l, i) => {
                   const st = answer === null ? '' : l.name === qLoc.name ? s.ansRight : i === answer ? s.ansWrong : s.ansDim;
                   return (
-                    <button key={l.name} type="button" className={`${s.locBtn} ${st}`} onClick={() => answerQuiz(i)} disabled={answer !== null} aria-pressed={answer === i}>
+                    <button key={l.name} type="button" className={`${s.locBtn} ${st}`} onClick={() => answer === null && answerQuiz(i)} aria-disabled={answer !== null || undefined} aria-pressed={answer === i}>
                       <span className={s.locName}>{l.name}</span>
                       {answer !== null && l.name === qLoc.name && <CheckCircle weight="fill" aria-hidden="true" className={s.ansIcon} />}
                       {answer !== null && i === answer && l.name !== qLoc.name && <XCircle weight="fill" aria-hidden="true" className={s.ansIcon} />}

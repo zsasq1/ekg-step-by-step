@@ -65,7 +65,7 @@
   background: var(--fill);
   font-size: 13px;
   font-weight: 600;
-  color: var(--text-2);
+  color: var(--text);
   font-variant-numeric: tabular-nums;
   transition: background-color var(--dur-2), color var(--dur-2);
 }
@@ -98,7 +98,7 @@
   background: var(--info-bg);
 }
 .picked .marker {
-  background: var(--accent);
+  background: var(--accent-fill);
   color: var(--on-accent);
 }
 .correct {

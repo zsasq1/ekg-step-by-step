@@ -53,7 +53,7 @@
 .phaseNeg {
   font-family: var(--font);
   font-weight: 800;
-  fill: var(--wave-p);
+  fill: var(--wave-p-text);
 }
 .card {
   padding: var(--s-5);

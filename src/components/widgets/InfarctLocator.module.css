@@ -94,8 +94,8 @@ circle.region {
   opacity: 0.75;
 }
 .lit {
-  fill: var(--heart);
-  stroke: var(--heart);
+  fill: var(--heart-fill);
+  stroke: var(--heart-fill);
 }
 path.lit {
   fill: none;
@@ -149,13 +149,13 @@ path.lit {
   cursor: pointer;
   transition: background-color var(--dur-2), border-color var(--dur-2), transform var(--dur-1) var(--ease-out);
 }
-.locBtn:hover:not(:disabled) {
+.locBtn:hover:not([aria-disabled='true']) {
   border-color: var(--text-3);
 }
-.locBtn:active:not(:disabled) {
+.locBtn:active:not([aria-disabled='true']) {
   transform: scale(0.98);
 }
-.locBtn:disabled {
+.locBtn[aria-disabled='true'] {
   cursor: default;
 }
 .locOn {
@@ -181,7 +181,7 @@ path.lit {
   background: var(--danger-bg);
 }
 .ansDim {
-  opacity: 0.5;
+  color: var(--text-2);
 }
 .ansIcon {
   flex: none;
@@ -244,7 +244,7 @@ path.lit {
   font-weight: 700;
 }
 .chipDirect {
-  background: var(--heart);
+  background: var(--heart-fill);
   color: var(--on-accent);
 }
 .chipRecip {

@@ -18,7 +18,8 @@
   - Поверхности: `--bg`, `--bg-alt` (#F5F5F7), `--bg-elevated`, `--fill`, `--fill-strong`, `--separator`.
   - Текст: `--text`, `--text-2`, `--text-3`. Ссылки в тексте — `--accent-text`.
   - Акценты: `--accent` (#0071E3), `--heart` (#FF2D55), статусы `--success/-text/-bg`, `--warning…`, `--danger…`.
-  - Элементы ЭКГ: `--wave-p`, `--wave-pq`, `--wave-qrs`, `--wave-st`, `--wave-t`, `--wave-qt`, `--wave-rr`.
+  - Элементы ЭКГ: `--wave-p`, `--wave-pq`, `--wave-qrs`, `--wave-st`, `--wave-t`, `--wave-qt`, `--wave-rr` — для полос, линий и фигур. Текст подписей — только `--wave-*-text` (или `waveText(color)` из `EcgStrip`): яркие цвета на бумаге дают 1,5–2,9:1.
+  - Белый текст — только на `--accent-fill` / `--heart-fill` (≥ 4,5:1 в обеих темах), не на `--accent` / `--heart`.
 - Тёмная тема работает автоматически через токены — проверяй, что нигде не зашит белый/чёрный.
 - Типографика: `--fs-h2`, `--fs-h3`, `--fs-body` (17px), `--fs-small`, `--fs-caption`; заголовки 700, tracking
   `--tracking-heading`. Числа и измерения — класс `.num` (tabular-nums).
@@ -30,7 +31,9 @@
 
 ## 3. Доступность (обязательно)
 - Каждый интерактив управляется клавиатурой; у перетаскивания есть альтернатива — кнопки/стрелки/слайдер (WCAG 2.2).
-- Цели касания ≥ 44×44 px, промежуток ≥ 8 px. `:focus-visible` не убирать.
+- Цели касания ≥ 44×44 px, промежуток ≥ 8 px. `:focus-visible` не убирать: глобальное кольцо — `outline: 2px solid var(--accent)` с отступом 2 px; внутри контейнеров с `overflow: hidden` — `outline-offset: -3px`. Не перебивать его `box-shadow`.
+- Иконки Phosphor по умолчанию скрыты от скринридера (`IconContext` в `App.tsx`); значимой иконке — `role="img" aria-hidden={false} aria-label`.
+- Готовые ответы в тестах — `aria-disabled`, а не `disabled` (фокус не должен теряться).
 - Цвет никогда не единственный носитель смысла: всегда подпись/иконка.
 - SVG-рисунки: `role="img"` + `aria-label` или `<title>`; кнопки-иконки — `aria-label`.
 - Изменяющиеся результаты — `aria-live="polite"`.

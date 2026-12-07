@@ -218,7 +218,7 @@ export function ElectrodePlacement({ initial = 'II' }: { initial?: LeadName }) {
             onClick={() => selectLead(l)}
             onKeyDown={keyActivate(() => selectLead(l))}
           >
-            <circle cx={p.x} cy={p.y} r={7.5} className={s.hitArea} />
+            <circle cx={p.x} cy={p.y} r={9} className={s.hitArea} />
             {on && <circle cx={p.x} cy={p.y} r={9} className={s.ringThin} />}
             <circle cx={p.x} cy={p.y} r={6} className={on ? s.chestOn : s.chestEl} />
             <text x={p.x} y={p.y + 2.6} textAnchor="middle" className={on ? s.chestNumOn : s.chestNum}>

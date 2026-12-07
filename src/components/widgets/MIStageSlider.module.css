@@ -168,7 +168,7 @@
 }
 .playBtn {
   padding: 0 16px;
-  background: var(--heart);
+  background: var(--heart-fill);
   color: var(--on-accent);
 }
 .iconBtn:hover:not(:disabled) {

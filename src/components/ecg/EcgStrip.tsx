@@ -10,15 +10,19 @@ import s from './EcgStrip.module.css';
 /** Что подсветить на каждом комплексе. Интервалы (PQ, QT, RR) рисуются скобками снизу. */
 export type WaveKey = 'P' | 'PQseg' | 'QRS' | 'ST' | 'T' | 'PQ' | 'QT' | 'RR';
 
-export const WAVE_META: Record<WaveKey, { label: string; color: string; kind: 'band' | 'bracket' }> = {
-  P: { label: 'P', color: 'var(--wave-p)', kind: 'band' },
-  PQseg: { label: 'сегм. PQ', color: 'var(--wave-pq)', kind: 'band' },
-  QRS: { label: 'QRS', color: 'var(--wave-qrs)', kind: 'band' },
-  ST: { label: 'ST', color: 'var(--wave-st)', kind: 'band' },
-  T: { label: 'T', color: 'var(--wave-t)', kind: 'band' },
-  PQ: { label: 'PQ', color: 'var(--wave-pq)', kind: 'bracket' },
-  QT: { label: 'QT', color: 'var(--wave-qt)', kind: 'bracket' },
-  RR: { label: 'R-R', color: 'var(--wave-rr)', kind: 'bracket' },
+/** Цвет подписи для яркого токена: var(--wave-p) → var(--wave-p-text), var(--heart) → var(--heart-text). Прочие не трогает. */
+export const waveText = (c: string) =>
+  c.replace(/^var\(--wave-([a-z]+)\)$/, 'var(--wave-$1-text)').replace(/^var\(--(heart|accent)\)$/, 'var(--$1-text)');
+
+export const WAVE_META: Record<WaveKey, { label: string; color: string; text: string; kind: 'band' | 'bracket' }> = {
+  P: { label: 'P', color: 'var(--wave-p)', text: 'var(--wave-p-text)', kind: 'band' },
+  PQseg: { label: 'сегм. PQ', color: 'var(--wave-pq)', text: 'var(--wave-pq-text)', kind: 'band' },
+  QRS: { label: 'QRS', color: 'var(--wave-qrs)', text: 'var(--wave-qrs-text)', kind: 'band' },
+  ST: { label: 'ST', color: 'var(--wave-st)', text: 'var(--wave-st-text)', kind: 'band' },
+  T: { label: 'T', color: 'var(--wave-t)', text: 'var(--wave-t-text)', kind: 'band' },
+  PQ: { label: 'PQ', color: 'var(--wave-pq)', text: 'var(--wave-pq-text)', kind: 'bracket' },
+  QT: { label: 'QT', color: 'var(--wave-qt)', text: 'var(--wave-qt-text)', kind: 'bracket' },
+  RR: { label: 'R-R', color: 'var(--wave-rr)', text: 'var(--wave-rr-text)', kind: 'bracket' },
 };
 
 /** Геометрия плёнки — передаётся в overlay (калипер, разметка). */
@@ -268,7 +272,7 @@ export function EcgStrip(props: EcgStripProps) {
                 return (
                   <g key={`${k}-${i}`}>
                     <rect x={x(a)} y={0} width={Math.max(0.3, x(z) - x(a))} height={height - bottomPad} fill={WAVE_META[k].color} opacity={0.16} />
-                    <text x={(x(a) + x(z)) / 2} y={px(15) + (twoRows && j % 2 ? px(14) : 0)} fontSize={px(12)} className={s.bandLabel} fill={WAVE_META[k].color} textAnchor="middle">
+                    <text x={(x(a) + x(z)) / 2} y={px(15) + (twoRows && j % 2 ? px(14) : 0)} fontSize={px(12)} className={s.bandLabel} fill={WAVE_META[k].text} textAnchor="middle">
                       {WAVE_META[k].label}
                     </text>
                   </g>
@@ -299,7 +303,7 @@ export function EcgStrip(props: EcgStripProps) {
                       <line x1={x(a)} x2={x(z)} y1={yy} y2={yy} strokeWidth={1.5} vectorEffect="non-scaling-stroke" />
                       <line x1={x(a)} x2={x(a)} y1={yy - px(5)} y2={yy + px(5)} strokeWidth={1.5} vectorEffect="non-scaling-stroke" />
                       <line x1={x(z)} x2={x(z)} y1={yy - px(5)} y2={yy + px(5)} strokeWidth={1.5} vectorEffect="non-scaling-stroke" />
-                      <text x={(x(a) + x(z)) / 2} y={yy - px(4)} fontSize={px(11)} className={s.bracketLabel} textAnchor="middle" stroke="none">
+                      <text x={(x(a) + x(z)) / 2} y={yy - px(4)} fontSize={px(11)} className={s.bracketLabel} textAnchor="middle" stroke="none" fill={WAVE_META[k].text}>
                         {WAVE_META[k].label}
                       </text>
                     </g>

@@ -149,3 +149,47 @@
     width: 100%;
   }
 }
+
+/* Список с overflow: hidden обрезал бы внешний контур — рисуем его внутри */
+.lesson:focus-visible {
+  outline-offset: -3px;
+  border-radius: 14px;
+}
+.page {
+  outline: none;
+}
+
+/* Телефон: как «Настройки» iOS — заголовок модуля над списком, без вложенных карточек */
+@media (max-width: 480px) {
+  .module {
+    padding: 0;
+    background: none;
+    border-radius: 0;
+  }
+  .modHead {
+    gap: 12px;
+    padding: 0 4px;
+    margin-bottom: var(--s-3);
+  }
+  .modIcon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+  }
+  .lessons {
+    background: var(--bg-alt);
+  }
+  .lesson {
+    grid-template-columns: 22px minmax(0, 1fr);
+    gap: 4px 10px;
+    align-items: start;
+    padding: 12px 14px;
+  }
+  .lessonMeta {
+    grid-column: 2;
+  }
+  .done,
+  .todo {
+    margin-left: 4px;
+  }
+}

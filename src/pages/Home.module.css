@@ -105,6 +105,19 @@
   position: sticky;
   top: calc(var(--nav-h) + 32px);
 }
+.stepLead {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+}
+.stepLeadName {
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  color: var(--text-2);
+}
+.stepLeadName span {
+  font-weight: 400;
+}
 .stepBadge {
   display: inline-block;
   font-weight: 600;
@@ -122,7 +135,7 @@
   gap: 28vh;
 }
 .step {
-  opacity: 0.35;
+  opacity: 0.55;
   transition: opacity var(--dur-3) var(--ease-out);
 }
 .stepActive {
@@ -143,7 +156,7 @@
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: var(--heart);
+  background: var(--heart-fill);
   color: #fff;
   font-weight: 700;
 }
@@ -165,7 +178,7 @@
   }
   .stepList {
     padding: 4vh 0 10vh;
-    gap: 16vh;
+    gap: 10vh;
   }
 }
 .bento {
