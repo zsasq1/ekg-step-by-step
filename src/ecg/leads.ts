@@ -342,14 +342,15 @@ export function buildLeadBeats(m: MorphParams, vKind: VKind = 'normal'): LeadBea
       else main = { V1: -1.4, V2: -1.7, V3: -1.2, V4: 0.5, V5: 1.3, V6: 1.15 }[lead as ChestLead] * scale;
       const init = lead === 'V1' || lead === 'V2' ? 0.08 : 0;
       if (main > 0) {
+        // Ширина волн подобрана так, чтобы видимый QRS совпадал с qrsDur (иначе неполная блокада «выглядела» полной)
         qrs = [
-          { a: main * 0.8, c: 0.035 * k, w1: 0.016 * k, w2: 0.012 * k },
-          { a: main * (full ? 0.92 : 0.6), c: 0.07 * k, w1: 0.012 * k, w2: 0.016 * k },
+          { a: main * 0.8, c: 0.028 * k, w1: 0.01 * k, w2: 0.01 * k },
+          { a: main * (full ? 0.92 : 0.6), c: 0.056 * k, w1: 0.01 * k, w2: 0.011 * k },
         ];
       } else {
         qrs = [
-          ...(init ? [{ a: init, c: 0.012 * k, w1: 0.006 * k }] : []),
-          { a: main, c: 0.055 * k, w1: 0.025 * k, w2: 0.02 * k },
+          ...(init ? [{ a: init, c: 0.01 * k, w1: 0.005 * k }] : []),
+          { a: main, c: 0.042 * k, w1: 0.016 * k, w2: 0.014 * k },
         ];
       }
       if (full) {
@@ -433,7 +434,7 @@ function applyMI(beats: Record<LeadName, LeadBeat>, m: MorphParams, qrsDur: numb
     const qrsQ = (rFactor: number, qDepth: number): Wave[] => {
       // Патологический Q: глубже 1/4 R и шире 0,03 с; R уменьшен. Где R исходно мал (V1–V2) — QS.
       // Строим «чистый» Qr: наложение исходных q/r/s давало раздробленный W-образный комплекс.
-      if (mi.qs || rFactor === 0 || rMax < 0.3) {
+      if (mi.qs || rFactor === 0 || rMax < 0.3 || lead === 'V1' || lead === 'V2') {
         return [{ a: -Math.max(qDepth * 1.6, sMax * 0.75), c: 0.036 * k, w1: 0.017 * k, w2: 0.02 * k }];
       }
       return [

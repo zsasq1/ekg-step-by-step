@@ -70,7 +70,7 @@ export const STEPS: StepDef[] = [
     id: 'axis',
     title: 'ЭОС',
     question: 'Как расположена электрическая ось сердца?',
-    where: 'Сравните R (за вычетом S) в I, II, III: RII > RI > RIII — нормальное положение; RI > RII > RIII и SIII > RIII — влево; RIII > RII > RI и SI > RI — вправо; R aVL максимальный — влево.',
+    where: 'Сравните R (за вычетом S) в I, II, III: RII > RI > RIII — нормальное положение; RI > RII > RIII — горизонтальное, если в aVF R ≥ S, и отклонение влево, если в aVF S > R (в чек-листе: SIII > RIII); RIII > RII > RI и SI > RI — вправо; R aVL максимальный — влево.',
     focus: ['I', 'II', 'III', 'aVL', 'aVF'],
   },
   {
@@ -308,9 +308,11 @@ export function evaluate(step: StepId, m: PresetMeta, a: Answers): StepResult {
     case 'blocks': {
       const want = correctValues('blocks', m);
       return {
-        ok: same(a.blocks, want),
+        ok: same(a.blocks, want) || (m.acceptBlocks ?? []).some((alt) => same(a.blocks, alt)),
         your: listOf(BLOCK_OPTIONS, a.blocks),
-        correct: m.blocks.length ? m.blocks.map((b: BlockKey) => BLOCK_LABEL[b]).join('; ') : 'Нет нарушений проводимости',
+        correct:
+          (m.blocks.length ? m.blocks.map((b: BlockKey) => BLOCK_LABEL[b]).join('; ') : 'Нет нарушений проводимости') +
+          (m.acceptBlocks?.length ? ` (засчитывается и: ${m.acceptBlocks.map((alt) => alt.map((b) => BLOCK_LABEL[b]).join('; ')).join(' / ')})` : ''),
       };
     }
     case 'ischemia': {

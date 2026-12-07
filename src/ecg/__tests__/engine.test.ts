@@ -154,3 +154,26 @@ describe('ось, измеренная по R − S, совпадает с за�
     expect(Math.abs(deg - a)).toBeLessThan(1);
   });
 });
+
+/** Видимая ширина QRS по крутизне кривой (как её мерил бы студент): от отрыва от изолинии до выхода на ST. */
+function visibleQrs(id: string, lead: 'V1' | 'V6'): number {
+  const rec = generate(getPreset(id), { duration: 6 });
+  const b = rec.beats.find((x) => x.qrsOn !== undefined && x.qrsOn > 1)!;
+  const fs = rec.fs;
+  const tr = rec.trace(lead);
+  let i0 = Math.round((b.marks.pOff! + 0.01) * fs);
+  while (Math.abs(tr[i0]) < 0.05) i0++;
+  let last = Math.round(b.marks.qrsOn! * fs);
+  for (let i = last; i < Math.round(b.marks.tOn! * fs); i++) if (Math.abs(tr[i + 1] - tr[i]) * fs > 2) last = i;
+  return (last - i0) / fs;
+}
+
+describe('блокады ножек: видимая ширина QRS соответствует методичке (с. 102)', () => {
+  it.each(['irbbb', 'ilbbb'])('%s — неполная: 0,10–0,12 с', (id) => {
+    for (const lead of ['V1', 'V6'] as const) expect(visibleQrs(id, lead)).toBeLessThanOrEqual(0.12);
+    expect(Math.max(visibleQrs(id, 'V1'), visibleQrs(id, 'V6'))).toBeGreaterThanOrEqual(0.1);
+  });
+  it.each(['rbbb', 'lbbb'])('%s — полная: > 0,12 с', (id) => {
+    expect(Math.max(visibleQrs(id, 'V1'), visibleQrs(id, 'V6'))).toBeGreaterThan(0.12);
+  });
+});

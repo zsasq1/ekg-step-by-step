@@ -71,7 +71,7 @@ export default function Lesson() {
               tone: 'accent',
               children: (
                 <p>
-                  RI ≈ 7 мм, RII ≈ 11 мм, RIII ≈ 3,5 мм. Rmax 11 &gt; 5; сумма ≈ 21,5 &gt; 15 — вольтаж достаточный.
+                  RI ≈ 7 мм, RII ≈ 11 мм, RIII ≈ 4,5 мм. Rmax 11 &gt; 5; сумма ≈ 22 &gt; 15 — вольтаж достаточный.
                 </p>
               ),
             },

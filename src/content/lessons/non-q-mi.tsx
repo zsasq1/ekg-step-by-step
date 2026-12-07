@@ -67,8 +67,8 @@ export default function Lesson() {
         />
         <Ecg12Lead
           preset="mi-non-q"
-          highlight={[{ leads: ['V3', 'V4', 'V5', 'V6', 'I', 'aVL'], tone: 'direct', label: 'Депрессия ST дугой выпуклостью книзу' }]}
-          caption="Субэндокардиальный ИМ передне-боковой области: депрессия ST в V3–V6, I, aVL, QRS обычный, Q нет."
+          highlight={[{ leads: ['V4', 'V5', 'V6', 'I', 'aVL'], tone: 'direct', label: 'Депрессия ST дугой выпуклостью книзу' }]}
+          caption="Субэндокардиальный ИМ передне-боковой области (табл. 7: V4–V6, I, aVL): депрессия ST в этих отведениях, QRS обычный, Q нет."
         />
         <Callout kind="important">
           <p>

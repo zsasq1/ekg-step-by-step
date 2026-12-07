@@ -65,7 +65,8 @@ export const normalPresets: Preset[] = [
     title: 'Вертикальное положение ЭОС',
     group: 'norm',
     summary: 'α ≈ +80°: RII ≈ RIII > RI, ось между +70° и +90°.',
-    morph: { axis: 80 },
+    // в aVL — rS вместо Qr (ложный «патологический Q»); R − S сохранена
+    morph: { axis: 80, leadOverrides: { aVL: { qrs: [{ a: 0.15, c: 0.016, w1: 0.007, w2: 0.006 }, { a: -0.3, c: 0.042, w1: 0.011, w2: 0.013 }] } } },
     rhythm: sinus({ rate: 76 }),
     keyLeads: ['I', 'II', 'III'],
     meta: {
@@ -105,7 +106,8 @@ export const normalPresets: Preset[] = [
     title: 'Отклонение ЭОС вправо',
     group: 'norm',
     summary: 'α ≈ +110°: RIII > RII > RI, SI > RI.',
-    morph: { axis: 110 },
+    // в I — rS (а не Qr, который давал бы ложный «патологический Q»); R − S сохранена
+    morph: { axis: 110, leadOverrides: { I: { qrs: [{ a: 0.15, c: 0.016, w1: 0.007, w2: 0.006 }, { a: -0.45, c: 0.042, w1: 0.011, w2: 0.013 }] } } },
     rhythm: sinus({ rate: 74 }),
     keyLeads: ['I', 'II', 'III'],
     meta: {

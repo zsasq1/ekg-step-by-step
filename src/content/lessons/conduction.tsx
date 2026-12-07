@@ -263,7 +263,7 @@ export default function Lesson() {
               <td>
                 <Link to="/lesson/preexcitation">WPW, CLC</Link>
               </td>
-              <td>PQ &lt; 0,12 с и Δ-волна <Src page={104} /></td>
+              <td>PQ &lt; 0,12 с; при WPW — Δ-волна, при CLC её нет <Src page={104} /></td>
             </tr>
           </tbody>
         </table>

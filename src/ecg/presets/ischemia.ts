@@ -54,6 +54,9 @@ const qr = (q: number, r: number): Wave[] => [
   { a: r, c: 0.054, w1: 0.008, w2: 0.009 },
 ];
 
+/** QS в V2: у V2 исходный r ≥ 0,3 мВ, поэтому движок строит Qr — а по описанию стадий в V1–V2 должен быть QS. */
+const QS_V2: Wave[] = [{ a: -0.75, c: 0.036, w1: 0.017, w2: 0.02 }];
+
 /** Передне-перегородочная область по методичке (табл. 7): V1–V4. Реципрокно — III, aVF (методичка, с. 110: «между III и грудными»). */
 export const ANTERIOR: LeadName[] = ['V1', 'V2', 'V3', 'V4'];
 export const ANTERIOR_RECIP: LeadName[] = ['III', 'aVF'];
@@ -63,14 +66,17 @@ const ANTERIOR_OVERRIDES: Record<MISpec['stage'], Overrides> = {
   acute: {
     ...each(['V1', 'V4'], acuteSTT(0.28, -0.2)),
     ...each(['V2', 'V3'], acuteSTT(0.34, -0.24)),
+    V2: { ...acuteSTT(0.34, -0.24), qrs: QS_V2 },
     V3: { ...acuteSTT(0.34, -0.24), qrs: qr(0.42, 0.2) },
   },
   subacute: {
     V1: { t: pointedT(-0.32) },
     ...each(['V2', 'V3', 'V4'], { t: pointedT(-0.5) }),
+    V2: { qrs: QS_V2, t: pointedT(-0.5) },
     V3: { qrs: qr(0.42, 0.2), t: pointedT(-0.5) },
   },
   scar: {
+    V2: { qrs: QS_V2 },
     V3: { qrs: qr(0.3, 0.3) },
   },
 };
@@ -85,7 +91,7 @@ export function acuteMIMorph(leads: LeadName[], reciprocal: LeadName[], axis = 5
   for (const l of leads) {
     const rMax = Math.max(0, ...normal[l].qrs.map((w) => w.a));
     const qs = l === 'V1' || l === 'V2' || rMax < 0.3;
-    leadOverrides[l] = qs ? acuteSTT(0.3, -0.22) : { ...acuteSTT(0.28, -0.2), qrs: qr(0.38, Math.min(0.5, Math.max(0.18, rMax * 0.3))) };
+    leadOverrides[l] = qs ? { ...acuteSTT(0.3, -0.22), ...(l === 'V2' ? { qrs: QS_V2 } : {}) } : { ...acuteSTT(0.28, -0.2), qrs: qr(0.38, Math.min(0.5, Math.max(0.18, rMax * 0.3))) };
   }
   return { axis, mi: { stage: 'acute', leads, reciprocal }, leadOverrides };
 }
@@ -158,7 +164,7 @@ export const ischemiaPresets: Preset[] = [
     id: 'angina-st-depression',
     title: 'Стенокардия: горизонтальная депрессия ST',
     group: 'ischemia',
-    summary: 'Горизонтальная депрессия ST на 1,5–2 мм в V4–V6 при положительном T — ЭКГ-признак стенокардии (ишемии).',
+    summary: 'Горизонтальная депрессия ST ≈ 2 мм в V4–V6 при положительном T — ЭКГ-признак стенокардии (ишемии).',
     morph: {
       axis: 45,
       ischemia: [
@@ -177,7 +183,7 @@ export const ischemiaPresets: Preset[] = [
       conclusion:
         'Ритм синусовый, правильный, ЧСС 88 в мин. Нормальное положение ЭОС. Горизонтальная депрессия сегмента ST до 2 мм в V4–V6 — ишемия миокарда переднебоковой стенки левого желудочка (ЭКГ-признак стенокардии); оценить в динамике.',
       findings: [
-        'Сегмент ST в V4–V6 ниже изолинии на 1,5–2 мм (> 1 мм)',
+        'Сегмент ST в V4–V6 ниже изолинии на 1,5–2,2 мм (> 1 мм)',
         'Форма депрессии — горизонтальная',
         'QRS не изменён, патологического Q нет',
         'Для стенокардии важна динамика ST в ближайшие часы',
@@ -361,11 +367,11 @@ export const ischemiaPresets: Preset[] = [
     id: 'mi-non-q',
     title: 'ИМ без Q: субэндокардиальный',
     group: 'ischemia',
-    summary: 'QRS не изменён, Q нет; депрессия ST дугой, обращённой выпуклостью книзу, в V3–V6, I, aVL.',
+    summary: 'QRS не изменён, Q нет; депрессия ST дугой, обращённой выпуклостью книзу, в V4–V6, I, aVL.',
     morph: {
       axis: 40,
       ischemia: [
-        { leads: ['V3', 'V4', 'V5', 'V6'], st: -0.25, stShape: 'convex', t: 0.12 },
+        { leads: ['V4', 'V5', 'V6'], st: -0.25, stShape: 'convex', t: 0.12 },
         { leads: ['I', 'aVL'], st: -0.15, stShape: 'convex', t: 0.08 },
       ],
     },
@@ -376,12 +382,12 @@ export const ischemiaPresets: Preset[] = [
       hr: [80, 84],
       axis: 'normal',
       axisDeg: 40,
-      mi: { stage: 'acute', localization: 'передне-боковая область (субэндокардиальный)', leads: ['V3', 'V4', 'V5', 'V6', 'I', 'aVL'], qWave: false },
+      mi: { stage: 'acute', localization: 'передне-боковая область (субэндокардиальный)', leads: ['V4', 'V5', 'V6', 'I', 'aVL'], qWave: false },
       conclusion:
-        'Ритм синусовый, правильный, ЧСС 82 в мин. Нормальное положение ЭОС. Депрессия сегмента ST дугой, обращённой выпуклостью книзу, в V3–V6, I, aVL без патологических зубцов Q — субэндокардиальный инфаркт миокарда (ИМ без Q) передне-боковой области левого желудочка (с учётом клиники и динамики).',
+        'Ритм синусовый, правильный, ЧСС 82 в мин. Нормальное положение ЭОС. Депрессия сегмента ST дугой, обращённой выпуклостью книзу, в V4–V6, I, aVL без патологических зубцов Q — субэндокардиальный инфаркт миокарда (ИМ без Q) передне-боковой области левого желудочка (с учётом клиники и динамики).',
       findings: [
         'QRS не изменён, патологического Q нет',
-        'ST ниже изолинии в V3–V6, I, aVL, дуга выпуклостью книзу',
+        'ST ниже изолинии в V4–V6, I, aVL, дуга выпуклостью книзу',
         'Возбуждение проходит тонкий субэндокардиальный слой так быстро, что Q не успевает записаться',
         'Отличить от ишемии помогают клиника и динамика',
       ],

@@ -50,7 +50,7 @@ export const hypertrophyPresets: Preset[] = [
       ...base,
       hr: [74, 78],
       axis: 'normal',
-      axisDeg: 35,
+      axisDeg: 40,
       hypertrophy: ['LA'],
       conclusion:
         'Ритм синусовый, правильный, ЧСС 76 в мин. Нормальное положение ЭОС. Признаки гипертрофии (дилатации) левого предсердия — P-mitrale.',
@@ -118,14 +118,15 @@ export const hypertrophyPresets: Preset[] = [
     title: 'Гипертрофия правого желудочка',
     group: 'hypertrophy',
     summary: 'В V1 R > S (RV1 ≈ 8,5 мм), глубокий S в V5–V6, правограмма: RV1 + SV6 ≈ 13 мм (> 10,5 мм).',
-    morph: { hypertrophy: ['RV'], axis: 115 },
+    // в I — rS вместо Qr (ложный «патологический Q»); R − S сохранена
+    morph: { hypertrophy: ['RV'], axis: 115, leadOverrides: { I: { qrs: [{ a: 0.15, c: 0.016, w1: 0.007, w2: 0.006 }, { a: -0.52, c: 0.042, w1: 0.011, w2: 0.013 }] } } },
     rhythm: sinus({ rate: 80, pr: 0.16 }),
     keyLeads: ['V1', 'V2', 'V5', 'V6'],
     meta: {
       ...base,
       hr: [78, 82],
       axis: 'right',
-      axisDeg: 108,
+      axisDeg: 115,
       hypertrophy: ['RV'],
       conclusion:
         'Ритм синусовый, правильный, ЧСС 80 в мин. Отклонение ЭОС вправо. Признаки гипертрофии правого желудочка (RV1 = 8,5 мм, RV1 + SV6 = 13 мм).',

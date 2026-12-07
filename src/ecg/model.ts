@@ -211,6 +211,8 @@ export interface PresetMeta {
   voltage: 'normal' | 'low';
   hypertrophy: Array<'RA' | 'LA' | 'RV' | 'LV'>;
   blocks: BlockKey[];
+  /** Другие наборы блокад, которые тоже засчитываются (например, 2:1 — тип Мобитца по фрагменту не определить). */
+  acceptBlocks?: BlockKey[][];
   arrhythmias: ArrhythmiaKey[];
   ischemia?: { type: 'subendocardial' | 'subepicardial' | 'stDepression'; leads: LeadName[] };
   mi?: { stage: MIStage; localization: string; leads: LeadName[]; reciprocal?: LeadName[]; qWave: boolean };
