@@ -1,6 +1,6 @@
 import { Pause, Play } from '@phosphor-icons/react';
 import { useReducedMotion } from 'motion/react';
-import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { generate, getPreset, type LeadName, type Preset, type Recording, type TimedBeat } from '../../ecg';
 import type { PaperSpeed } from '../../ecg/measure';
 import { SegmentedControl } from '../ui/SegmentedControl';
@@ -131,9 +131,11 @@ export function EcgStrip(props: EcgStripProps) {
   // ── Адаптивная ширина: если на экране слишком мелко — прокрутка внутри плёнки
   const wrapRef = useRef<HTMLDivElement>(null);
   const [boxW, setBoxW] = useState(0);
-  useEffect(() => {
+  // Первый замер — до отрисовки: иначе первый кадр рисуется с масштабом «по умолчанию» и плёнка вздрагивает
+  useLayoutEffect(() => {
     const el = wrapRef.current;
     if (!el) return;
+    setBoxW(el.clientWidth);
     const ro = new ResizeObserver(([e]) => setBoxW(e.contentRect.width));
     ro.observe(el);
     return () => ro.disconnect();

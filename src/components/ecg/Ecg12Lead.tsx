@@ -1,7 +1,7 @@
 import { MagnifyingGlassPlus } from '@phosphor-icons/react';
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { generate, getPreset, type LeadName, type Preset } from '../../ecg';
-import { LeadViewer } from './LeadViewer';
+import { LeadViewer, type LeadOrigin } from './LeadViewer';
 import { CalibrationPulse, MM_PER_MV, PaperDefs, PaperGrid, tracePath } from './paper';
 import s from './Ecg12Lead.module.css';
 
@@ -65,18 +65,51 @@ export function Ecg12Lead({ preset: p, seed, rhythmStrip = 'II', highlight = [],
   const mode = layout === 'auto' ? (w < 720 ? 'list' : 'grid') : layout;
 
   const [zoom, setZoom] = useState<LeadName | null>(null);
-  const viewer = zoom && <LeadViewer preset={preset} seed={seed} lead={zoom} subtitle={revealTitle ? preset.title : undefined} onClose={() => setZoom(null)} />;
-  const zoomLabel = (lead: LeadName) => `Открыть отведение ${lead} крупно: измерение и формулы`;
-  const onZoomKey = (lead: LeadName) => (e: KeyboardEvent) => {
-    if (e.key !== 'Enter' && e.key !== ' ') return;
-    e.preventDefault();
+  /** Ячейка, по которой нажали (у II их две: в сетке и ритмограмма) — из неё «вырастает» крупный просмотр. */
+  const zoomSrc = useRef<{ lead: LeadName; key: string } | null>(null);
+  const open = (lead: LeadName, key: string = lead) => {
+    zoomSrc.current = { lead, key };
     setZoom(lead);
   };
+  /** Прямоугольник ячейки на экране и какой участок записи в ней показан. */
+  const originOf = (lead: LeadName): LeadOrigin | null => {
+    const key = zoomSrc.current?.lead === lead ? zoomSrc.current.key : lead;
+    const el = wrapRef.current?.querySelector<Element>(`[data-zoom-lead="${key}"]`);
+    if (!el) return null;
+    const r = (el.querySelector('svg') ?? el).getBoundingClientRect();
+    if (key === 'rhythm') return { rect: r, start: 0, seconds: 10 };
+    if (el.tagName.toLowerCase() === 'button') {
+      // ячейка списка: слева калибровочный импульс (X0 мм), дальше 2,5–5 с записи
+      const cw = X0 + CELL_T * SPEED;
+      return { rect: { left: r.left + (r.width * X0) / cw, top: r.top, width: (r.width * CELL_T * SPEED) / cw, height: r.height }, start: CELL_T, seconds: CELL_T };
+    }
+    const c = COLS.findIndex((col) => col.includes(lead));
+    return { rect: r, start: Math.max(0, c) * CELL_T, seconds: CELL_T };
+  };
+  const viewer = zoom && <LeadViewer preset={preset} seed={seed} lead={zoom} subtitle={revealTitle ? preset.title : undefined} origin={originOf} onClose={() => setZoom(null)} />;
+  const zoomLabel = (lead: LeadName) => `Открыть отведение ${lead} крупно: измерение и формулы`;
+  const onZoomKey = (lead: LeadName, key?: string) => (e: KeyboardEvent) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault();
+    open(lead, key);
+  };
   /** Прозрачная кнопка поверх ячейки отведения + значок лупы при наведении/фокусе. */
-  const hit = (lead: LeadName, x: number, y: number, w: number, h: number) =>
+  const hit = (lead: LeadName, x: number, y: number, w: number, h: number, key: string = lead) =>
     zoomable && (
       <g>
-        <rect className={s.hit} x={x} y={y} width={w} height={h} role="button" tabIndex={0} aria-label={zoomLabel(lead)} onClick={() => setZoom(lead)} onKeyDown={onZoomKey(lead)} />
+        <rect
+          className={s.hit}
+          x={x}
+          y={y}
+          width={w}
+          height={h}
+          role="button"
+          tabIndex={0}
+          aria-label={zoomLabel(lead)}
+          data-zoom-lead={key}
+          onClick={() => open(lead, key)}
+          onKeyDown={onZoomKey(lead, key)}
+        />
         <g className={s.zoomIcon} aria-hidden="true">
           <circle cx={x + w - 4.2} cy={y + 4.2} r={3.2} />
           <MagnifyingGlassPlus x={x + w - 6.4} y={y + 2} width={4.4} height={4.4} />
@@ -134,7 +167,8 @@ export function Ecg12Lead({ preset: p, seed, rhythmStrip = 'II', highlight = [],
                 className={s.cell}
                 style={t ? { boxShadow: `0 0 0 2px ${t.color}` } : undefined}
                 label={zoomLabel(lead)}
-                onOpen={() => setZoom(lead)}
+                lead={lead}
+                onOpen={() => open(lead)}
               >
                 <svg viewBox={`0 0 ${cw} ${ROW_H}`} width="100%" role="img" aria-label={`Отведение ${lead}${h ? ` — ${h.label ?? 'изменения'}` : ''}`}>
                   <PaperDefs id={`${id}${lead}`} />
@@ -212,7 +246,7 @@ export function Ecg12Lead({ preset: p, seed, rhythmStrip = 'II', highlight = [],
               <text x={X0 + 1.6} y={3 * ROW_H + 5} className={s.lead}>
                 {rhythmStrip}
               </text>
-              {hit(rhythmStrip, X0, 3 * ROW_H, 4 * CELL_T * SPEED, ROW_H)}
+              {hit(rhythmStrip, X0, 3 * ROW_H, 4 * CELL_T * SPEED, ROW_H, 'rhythm')}
             </g>
           )}
         </svg>
@@ -226,7 +260,23 @@ export function Ecg12Lead({ preset: p, seed, rhythmStrip = 'II', highlight = [],
 export { MM_PER_MV };
 
 /** Ячейка списка: кнопка, если отведение можно открыть крупно. */
-function Cell({ zoomable, className, style, label, onOpen, children }: { zoomable: boolean; className: string; style?: React.CSSProperties; label: string; onOpen: () => void; children: ReactNode }) {
+function Cell({
+  zoomable,
+  className,
+  style,
+  label,
+  lead,
+  onOpen,
+  children,
+}: {
+  zoomable: boolean;
+  className: string;
+  style?: React.CSSProperties;
+  label: string;
+  lead: LeadName;
+  onOpen: () => void;
+  children: ReactNode;
+}) {
   if (!zoomable)
     return (
       <div className={className} style={style}>
@@ -234,7 +284,7 @@ function Cell({ zoomable, className, style, label, onOpen, children }: { zoomabl
       </div>
     );
   return (
-    <button type="button" className={`${className} ${s.cellBtn}`} style={style} aria-label={label} onClick={onOpen}>
+    <button type="button" className={`${className} ${s.cellBtn}`} style={style} aria-label={label} data-zoom-lead={lead} onClick={onOpen}>
       {children}
     </button>
   );

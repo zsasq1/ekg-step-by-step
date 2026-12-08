@@ -67,6 +67,8 @@ export interface CalipersProps {
   showHr?: boolean;
   /** Карточки с результатом под плёнкой (по умолчанию да; кнопки точной настройки остаются всегда). */
   readout?: boolean;
+  /** Панель под плёнкой целиком (результат + кнопки точной настройки). false — только плёнка. */
+  panel?: boolean;
   /** Подсветка зубцов на плёнке (как у EcgStrip). */
   highlight?: WaveKey[];
   highlightBeat?: number | 'all';
@@ -110,6 +112,7 @@ export function Calipers({
   onMeasure,
   showHr = false,
   readout = true,
+  panel = true,
   highlight = [],
   highlightBeat,
   labels,
@@ -135,9 +138,10 @@ export function Calipers({
   const tMin = start;
   const tMax = start + duration;
   const gRef = useRef<StripGeometry | null>(null);
-  const drag = useRef<{ h: Handle; id: number; grabT: number; orig: [number, number] } | null>(null);
+  const drag = useRef<{ h: Handle; id: number; grabT: number; orig: [number, number]; x0?: number; y0?: number; started?: boolean } | null>(null);
   const raf = useRef(0);
   const pending = useRef<(() => void) | null>(null);
+  const selStart = useRef(0);
   const onMeasureRef = useRef(onMeasure);
   onMeasureRef.current = onMeasure;
 
@@ -285,13 +289,15 @@ export function Calipers({
     drag.current = { h, id: e.pointerId, grabT: g.tAt(p.x), orig: [ta, tb] };
     setActive(h);
     if (h === 'sel') {
-      // начало выделения: обе ножки (и обе линии) — в точку нажатия
+      // выделение начнётся, только когда указатель сдвинется на 4 px:
+      // простой клик (и двойной клик для зума) не сбивает текущий замер
       const t = round(clamp(g.tAt(p.x), tMin, tMax));
       const [lo, hi] = mvBounds();
       const v = round(clamp((g.baseline - p.y) / MM_PER_MV, lo, hi), 100);
-      drag.current.orig = [t, t];
-      if (time) setT([t, t]);
-      if (vertical) setMv([v, v]);
+      drag.current = { h, id: e.pointerId, grabT: t, orig: [t, t], x0: e.clientX, y0: e.clientY, started: false };
+      latest.current.mv = [v, v];
+      setActive(null);
+      selStart.current = v;
       return;
     }
     // фокус на соответствующую ручку — дальше можно продолжить стрелками
@@ -307,10 +313,16 @@ export function Calipers({
     const mv = (g.baseline - p.y) / MM_PER_MV;
     const [lo, hi] = mvBounds();
     if (d.h === 'sel') {
+      if (!d.started) {
+        if (Math.hypot(e.clientX - d.x0!, e.clientY - d.y0!) < 4) return;
+        d.started = true;
+        setActive('sel');
+      }
       const v = round(clamp(mv, lo, hi), 100);
+      const v0 = selStart.current;
       schedule(() => {
         if (time) setT([d.orig[0], t]);
-        if (vertical) setMv([latest.current.mv[0], v]);
+        if (vertical) setMv([v0, v]);
       });
     } else if (d.h === 'a') schedule(() => setT([t, d.orig[1]]));
     else if (d.h === 'b') schedule(() => setT([d.orig[0], t]));
@@ -329,9 +341,10 @@ export function Calipers({
   };
   const onUp = (e: ReactPointerEvent<SVGElement>) => {
     if (!drag.current || drag.current.id !== e.pointerId) return;
+    const wasClick = drag.current.h === 'sel' && !drag.current.started;
     drag.current = null;
     setActive(null);
-    announce();
+    if (!wasClick) announce();
   };
   const ptr = (h: Handle) => ({
     onPointerDown: onDown(h),
@@ -550,7 +563,7 @@ export function Calipers({
         minPxPerMm={minPxPerMm}
       />
 
-      <div className={s.panel}>
+      {panel && <div className={s.panel}>
         {readout && <div className={s.readout}>
           {time && (
             <div className={s.stat}>
@@ -615,7 +628,7 @@ export function Calipers({
         <p className="visually-hidden" aria-live="polite">
           {live}
         </p>
-      </div>
+      </div>}
     </div>
   );
 }
