@@ -46,3 +46,70 @@
   font-size: var(--fs-caption);
   color: var(--text-3);
 }
+
+/* ── Крупный просмотр по клику */
+.hit {
+  fill: transparent;
+  cursor: zoom-in;
+  transition: fill var(--dur-2);
+}
+.hit:hover {
+  fill: color-mix(in srgb, var(--accent) 7%, transparent);
+}
+.hit:focus-visible {
+  outline: none;
+  fill: color-mix(in srgb, var(--accent) 7%, transparent);
+  stroke: var(--accent);
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+}
+.zoomIcon,
+.zoomIconStatic {
+  pointer-events: none;
+  color: var(--accent-text);
+}
+.zoomIcon {
+  opacity: 0;
+  transition: opacity var(--dur-2);
+}
+.hit:hover + .zoomIcon,
+.hit:focus-visible + .zoomIcon {
+  opacity: 1;
+}
+.zoomIcon circle,
+.zoomIconStatic circle {
+  fill: var(--bg-elevated);
+  stroke: var(--separator-strong);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+@media (hover: none) {
+  /* на сенсорных экранах значок виден всегда — наведения нет */
+  .zoomIcon {
+    opacity: 1;
+  }
+}
+.cellBtn {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: zoom-in;
+  text-align: left;
+}
+.cellBtn:focus-visible {
+  outline-offset: 2px;
+}
+.zoomHint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-caption);
+  color: var(--text-2);
+}
+.zoomHint svg {
+  flex: none;
+  color: var(--accent-text);
+}

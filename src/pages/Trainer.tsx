@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpenText, CheckCircle, Shuffle, XCircle } from '@phosphor-icons/react';
+import { ArrowCounterClockwise, ArrowRight, BookOpenText, CheckCircle, Shuffle, XCircle } from '@phosphor-icons/react';
 import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent as ReactKeyboardEvent, type RefObject } from 'react';
 import { useReducedMotion } from 'motion/react';
 import { useSearchParams } from 'react-router-dom';
@@ -41,6 +41,20 @@ import { useMedia } from '../hooks/useMedia';
 type GroupFilter = 'all' | PresetGroup;
 const GROUPS = Object.keys(GROUP_LABEL) as PresetGroup[];
 
+/** Состояние разбора одной ЭКГ — чтобы «Прошлая ЭКГ» вернула её вместе с ответами. */
+interface SessionSnapshot {
+  stepIdx: number;
+  answers: Answers;
+  results: Array<StepResult | null>;
+  stripLead: LeadName;
+}
+interface CaseRef {
+  id: string;
+  round: number;
+  caseNo: number;
+  group: GroupFilter;
+}
+
 function pickRandom(pool: Preset[], exclude?: string): Preset | undefined {
   if (!pool.length) return undefined;
   const rest = pool.length > 1 ? pool.filter((p) => p.id !== exclude) : pool;
@@ -57,6 +71,10 @@ export default function TrainerPage() {
   const [round, setRound] = useState(0);
   const [caseNo, setCaseNo] = useState(1);
   const trainer = useProgress((st) => st.trainer);
+  // История случаев для кнопки «Прошлая ЭКГ» и сохранённые разборы (по ключу сессии)
+  const [past, setPast] = useState<CaseRef[]>([]);
+  const seq = useRef({ round: 0, caseNo: 1 });
+  const snapshots = useRef(new Map<string, SessionSnapshot>());
 
   const go = (g: GroupFilter, id: string | undefined, replace = false) => {
     const next = new URLSearchParams();
@@ -71,17 +89,27 @@ export default function TrainerPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [preset, pool]);
 
-  const nextCase = () => {
-    go(group, pickRandom(pool, preset?.id)?.id);
-    setRound((r) => r + 1);
-    setCaseNo((n) => n + 1);
+  /** Новый случай: текущий уходит в историю, номер — следующий по счёту. */
+  const startNew = (g: GroupFilter, id: string | undefined) => {
+    if (preset) setPast((p) => [...p, { id: preset.id, round, caseNo, group }].slice(-50));
+    go(g, id);
+    setRound(++seq.current.round);
+    setCaseNo(++seq.current.caseNo);
   };
+  const nextCase = () => startNew(group, pickRandom(pool, preset?.id)?.id);
   const changeGroup = (g: GroupFilter) => {
     const p = g === 'all' ? PRESETS : PRESETS.filter((x) => x.group === g);
-    go(g, pickRandom(p, preset?.id)?.id);
-    setRound((r) => r + 1);
-    setCaseNo((n) => n + 1);
+    startNew(g, pickRandom(p, preset?.id)?.id);
   };
+  const prevCase = () => {
+    const last = past[past.length - 1];
+    if (!last) return;
+    setPast((p) => p.slice(0, -1));
+    go(last.group, last.id);
+    setRound(last.round);
+    setCaseNo(last.caseNo);
+  };
+  const sessionKey = preset ? `${preset.id}-${round}` : '';
 
   const chipOptions = [
     { value: 'all' as GroupFilter, label: 'Все', count: PRESETS.length },
@@ -115,7 +143,17 @@ export default function TrainerPage() {
       </div>
 
       {preset ? (
-        <TrainerSession key={`${preset.id}-${round}`} preset={preset} caseNo={caseNo} onNext={nextCase} canShuffle={pool.length > 1} />
+        <TrainerSession
+          key={sessionKey}
+          preset={preset}
+          caseNo={caseNo}
+          onNext={nextCase}
+          canShuffle={pool.length > 1}
+          onPrev={past.length ? prevCase : undefined}
+          prevNo={past[past.length - 1]?.caseNo}
+          snapshot={snapshots.current.get(sessionKey)}
+          onSnapshot={(snap) => snapshots.current.set(sessionKey, snap)}
+        />
       ) : (
         <div className={s.empty} aria-busy="true">
           Подбираем ЭКГ…
@@ -127,13 +165,36 @@ export default function TrainerPage() {
 
 // ───────────────────────── Сессия одной ЭКГ ─────────────────────────
 
-function TrainerSession({ preset, caseNo, onNext, canShuffle }: { preset: Preset; caseNo: number; onNext: () => void; canShuffle: boolean }) {
+function TrainerSession({
+  preset,
+  caseNo,
+  onNext,
+  canShuffle,
+  onPrev,
+  prevNo,
+  snapshot,
+  onSnapshot,
+}: {
+  preset: Preset;
+  caseNo: number;
+  onNext: () => void;
+  canShuffle: boolean;
+  onPrev?: () => void;
+  prevNo?: number;
+  snapshot?: SessionSnapshot;
+  onSnapshot: (s: SessionSnapshot) => void;
+}) {
   const m = preset.meta;
   const recordTrainer = useProgress((st) => st.recordTrainer);
-  const [stepIdx, setStepIdx] = useState(0);
-  const [answers, setAnswers] = useState<Answers>(emptyAnswers);
-  const [results, setResults] = useState<Array<StepResult | null>>(() => STEPS.map(() => null));
-  const [stripLead, setStripLead] = useState<LeadName>('II');
+  const [stepIdx, setStepIdx] = useState(snapshot?.stepIdx ?? 0);
+  const [answers, setAnswers] = useState<Answers>(snapshot?.answers ?? emptyAnswers);
+  const [results, setResults] = useState<Array<StepResult | null>>(() => snapshot?.results ?? STEPS.map(() => null));
+  const [stripLead, setStripLead] = useState<LeadName>(snapshot?.stripLead ?? 'II');
+  const onSnapshotRef = useRef(onSnapshot);
+  onSnapshotRef.current = onSnapshot;
+  useEffect(() => {
+    onSnapshotRef.current({ stepIdx, answers, results, stripLead });
+  }, [stepIdx, answers, results, stripLead]);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const liveRef = useRef<HTMLDivElement>(null);
   const firstRender = useRef(true);
@@ -221,16 +282,24 @@ function TrainerSession({ preset, caseNo, onNext, canShuffle }: { preset: Preset
             <span className={s.caseTag}>ЭКГ · случай {caseNo}</span>
             {finished && <span className={s.caseTitle}>{preset.title}</span>}
           </div>
-          {!finished && canShuffle && (
-            <Button variant="secondary" icon={<Shuffle />} onClick={onNext}>
-              Другая ЭКГ
-            </Button>
-          )}
+          <div className={s.ecgActions}>
+            {onPrev && (
+              <Button variant="secondary" icon={<ArrowCounterClockwise />} onClick={onPrev} title={prevNo ? `Вернуться к случаю ${prevNo} — с вашими ответами` : undefined}>
+                Прошлая ЭКГ
+              </Button>
+            )}
+            {!finished && canShuffle && (
+              <Button variant="secondary" icon={<Shuffle />} onClick={onNext}>
+                Другая ЭКГ
+              </Button>
+            )}
+          </div>
         </div>
         <Ecg12Lead
           preset={preset}
           rhythmStrip={false}
           layout={wide ? 'grid' : 'auto'}
+          revealTitle={finished}
           highlight={highlight}
           hideNote
           ariaLabel={finished ? `12-канальная ЭКГ: ${preset.title}.` : '12-канальная ЭКГ для расшифровки.'}

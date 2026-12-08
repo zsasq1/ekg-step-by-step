@@ -28,7 +28,7 @@ import { MM_PER_MV, fmtNum, fmtSec, type PaperSpeed } from '../../ecg/measure';
 import { EcgStrip, type StripGeometry, type WaveKey } from './EcgStrip';
 import s from './Calipers.module.css';
 
-type Handle = 'a' | 'b' | 'move' | 'ya' | 'yb';
+type Handle = 'a' | 'b' | 'move' | 'ya' | 'yb' | 'sel';
 
 export interface CalipersProps {
   /** id пресета или сам пресет (объект держите стабильным — useMemo / константа модуля). */
@@ -54,10 +54,19 @@ export interface CalipersProps {
   /** Контролируемый режим: положения ножек, с. */
   value?: [number, number];
   onChange?: (v: [number, number]) => void;
+  /** Контролируемый режим: уровни горизонтальных линий, мВ. */
+  valueMv?: [number, number];
+  onChangeMv?: (v: [number, number]) => void;
+  /** Выделение мышью/пером: потянуть по бумаге — ножки (и линии) встают по краям выделенной рамки. */
+  select?: boolean;
+  /** Минимальный масштаб плёнки, px на 1 мм (крупнее — с прокруткой внутри). */
+  minPxPerMm?: number;
   /** Вызывается при каждом изменении: расстояние между ножками (с) и между линиями (мВ, либо null). */
   onMeasure?: (sec: number, mv: number | null) => void;
   /** Показать в сводке ЧСС = 60 / Δt (для R-R). */
   showHr?: boolean;
+  /** Карточки с результатом под плёнкой (по умолчанию да; кнопки точной настройки остаются всегда). */
+  readout?: boolean;
   /** Подсветка зубцов на плёнке (как у EcgStrip). */
   highlight?: WaveKey[];
   highlightBeat?: number | 'all';
@@ -94,8 +103,13 @@ export function Calipers({
   initialMv,
   value,
   onChange,
+  valueMv,
+  onChangeMv,
+  select = false,
+  minPxPerMm,
   onMeasure,
   showHr = false,
+  readout = true,
   highlight = [],
   highlightBeat,
   labels,
@@ -113,7 +127,7 @@ export function Calipers({
   const [tState, setTState] = useState<[number, number]>(() => initial ?? [round(start + duration * 0.3), round(start + duration * 0.3 + 0.2)]);
   const [ta, tb] = value ?? tState;
   const [mvState, setMvState] = useState<[number, number]>(() => initialMv ?? [0, 1]);
-  const [ya, yb] = mvState;
+  const [ya, yb] = valueMv ?? mvState;
   const [active, setActive] = useState<Handle | null>(null);
   const [live, setLive] = useState('');
   const [tick, setTick] = useState(0);
@@ -145,7 +159,8 @@ export function Calipers({
   };
   const setMv = (v: [number, number]) => {
     latest.current.mv = v;
-    setMvState(v);
+    if (!valueMv) setMvState(v);
+    onChangeMv?.(v);
   };
   const mvBounds = (): [number, number] => {
     const g = gRef.current;
@@ -255,6 +270,8 @@ export function Calipers({
 
   const onDown = (h: Handle) => (e: ReactPointerEvent<SVGElement>) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
+    // пальцем по бумаге — прокрутка плёнки, выделение только мышью и пером
+    if (h === 'sel' && e.pointerType === 'touch') return;
     const g = gRef.current;
     if (!g) return;
     e.preventDefault();
@@ -267,6 +284,16 @@ export function Calipers({
     const p = g.toMm(e.clientX, e.clientY);
     drag.current = { h, id: e.pointerId, grabT: g.tAt(p.x), orig: [ta, tb] };
     setActive(h);
+    if (h === 'sel') {
+      // начало выделения: обе ножки (и обе линии) — в точку нажатия
+      const t = round(clamp(g.tAt(p.x), tMin, tMax));
+      const [lo, hi] = mvBounds();
+      const v = round(clamp((g.baseline - p.y) / MM_PER_MV, lo, hi), 100);
+      drag.current.orig = [t, t];
+      if (time) setT([t, t]);
+      if (vertical) setMv([v, v]);
+      return;
+    }
     // фокус на соответствующую ручку — дальше можно продолжить стрелками
     const knob = (e.currentTarget.ownerSVGElement ?? e.currentTarget).querySelector<SVGGElement>(`[data-handle="${h}"]`);
     knob?.focus({ preventScroll: true });
@@ -279,7 +306,13 @@ export function Calipers({
     const t = round(clamp(g.tAt(p.x), tMin, tMax));
     const mv = (g.baseline - p.y) / MM_PER_MV;
     const [lo, hi] = mvBounds();
-    if (d.h === 'a') schedule(() => setT([t, d.orig[1]]));
+    if (d.h === 'sel') {
+      const v = round(clamp(mv, lo, hi), 100);
+      schedule(() => {
+        if (time) setT([d.orig[0], t]);
+        if (vertical) setMv([latest.current.mv[0], v]);
+      });
+    } else if (d.h === 'a') schedule(() => setT([t, d.orig[1]]));
     else if (d.h === 'b') schedule(() => setT([d.orig[0], t]));
     else if (d.h === 'move') {
       const l = Math.min(...d.orig);
@@ -338,8 +371,15 @@ export function Calipers({
     ];
     const [mvLo, mvHi] = [round((g.baseline - g.height) / MM_PER_MV, 100), round(g.baseline / MM_PER_MV, 100)];
 
+    const yTop = vertical ? Math.min(amps[0].y, amps[1].y) : 0;
+    const yBot = vertical ? Math.max(amps[0].y, amps[1].y) : g.height;
     return (
       <g className={s.layer}>
+        {/* ── Фон для выделения мышью */}
+        {select && <rect className={s.selectBg} x={0} y={0} width={g.width} height={g.height} {...ptr('sel')} />}
+        {select && (time ? xr - xl > g.px(2) : true) && (vertical ? yBot - yTop > g.px(2) : true) && (
+          <rect className={s.selection} x={time ? xl : 0} y={yTop} width={time ? xr - xl : g.width} height={yBot - yTop} />
+        )}
         {/* ── Амплитуда: две горизонтальные линии */}
         {vertical && (
           <g className={s.amp}>
@@ -507,10 +547,11 @@ export function Calipers({
         hideNote={hideNote}
         ariaLabel={ariaLabel}
         overlay={overlay}
+        minPxPerMm={minPxPerMm}
       />
 
       <div className={s.panel}>
-        <div className={s.readout}>
+        {readout && <div className={s.readout}>
           {time && (
             <div className={s.stat}>
               <span className={s.statLabel}>Между ножками</span>
@@ -534,7 +575,7 @@ export function Calipers({
               <span className={`${s.statSub} num`}>{fmtNum(dmv, 2)} мВ (10 мм = 1 мВ)</span>
             </div>
           )}
-        </div>
+        </div>}
 
         <div className={s.nudges} role="group" aria-label="Точная настройка калипера">
           {time && (

@@ -230,7 +230,7 @@ function StickySteps() {
                 <EcgStrip preset="normal" lead={STEPS[active].hl[0].leads[0]} duration={3} highlight={STEPS[active].wave} highlightBeat={1} flush />
               </div>
             ) : (
-              <Ecg12Lead preset="normal" highlight={STEPS[active].hl} hideNote layout="grid" />
+              <Ecg12Lead preset="normal" highlight={STEPS[active].hl} hideNote layout="grid" zoomable={false} />
             )}
           </div>
         </div>

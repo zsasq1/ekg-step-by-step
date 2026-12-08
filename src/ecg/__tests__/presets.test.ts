@@ -32,3 +32,17 @@ describe.each(PRESETS.map((p) => [p.id, p] as const))('пресет %s', (_id, p
     expect(classifyAxis(deg)).toBe(preset.meta.axis);
   });
 });
+
+describe('крупный просмотр отведения показывает ту же запись, что и 12 отведений', () => {
+  // Ecg12Lead генерирует 10,5 с, LeadViewer (через EcgStrip) — 11 с: первые 10 с должны совпадать
+  it.each(PRESETS.map((p) => [p.id, p] as const))('%s', (_id, p) => {
+    for (const seed of [undefined, 7]) {
+      const a = generate(p, { duration: 10.5, seed });
+      const b = generate(p, { duration: 11, seed });
+      for (let t = 0; t < 10; t += 0.05) {
+        expect(b.sample('II', t)).toBeCloseTo(a.sample('II', t), 6);
+        expect(b.sample('V1', t)).toBeCloseTo(a.sample('V1', t), 6);
+      }
+    }
+  });
+});

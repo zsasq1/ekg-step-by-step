@@ -85,6 +85,7 @@ CSS — CSS Modules рядом с компонентом (`X.module.css`). Гл�
   `StripGeometry`: `x(t)`, `y(mV)`, `tAt(x)`, `toMm(clientX, clientY)`, `px(n)` (CSS-px → мм; для текста/маркеров),
   `rec`, `width`, `height`, `baseline`, `speed`, `t0`, `t1`.
 - `Ecg12Lead` props: `preset, seed, rhythmStrip, highlight: {leads, tone: 'direct'|'reciprocal'|'focus', label}[], caption,
+  `zoomable` (по умолчанию да) — клик по отведению открывает `LeadViewer`: 10 с записи, калипер с выделением мышью, формулы и сравнение с нормами; `revealTitle={false}` скрывает название ЭКГ в просмотре (тренажёр до конца разбора).
   layout`.
 - Метки комплексов: `rec.beats[i].marks` (`pOn,pOff,qrsOn,qrsOff,rPeak,tOn,tPeak,tOff`), `rec.beats[i].label`.
 - Измерения: `src/ecg/measure.ts` (`hrFromRR`, `hrFromBigSquares`, `classifyAxis`, `AXIS_LABEL`, `qrsAmplitudes`,

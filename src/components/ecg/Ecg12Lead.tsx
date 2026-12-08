@@ -1,5 +1,7 @@
-import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
+import { MagnifyingGlassPlus } from '@phosphor-icons/react';
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { generate, getPreset, type LeadName, type Preset } from '../../ecg';
+import { LeadViewer } from './LeadViewer';
 import { CalibrationPulse, MM_PER_MV, PaperDefs, PaperGrid, tracePath } from './paper';
 import s from './Ecg12Lead.module.css';
 
@@ -21,6 +23,10 @@ interface Props {
   /** auto — сетка 3×4 на широком экране и список 2×6 на узком. */
   layout?: 'auto' | 'grid' | 'list';
   ariaLabel?: string;
+  /** Клик по отведению открывает его на весь экран с калипером и формулами (по умолчанию да). */
+  zoomable?: boolean;
+  /** Показывать название ЭКГ в крупном просмотре (в тренажёре — только после разбора). */
+  revealTitle?: boolean;
 }
 
 const COLS: LeadName[][] = [
@@ -43,7 +49,7 @@ const TONE: Record<NonNullable<LeadHighlight['tone']>, { color: string; dash?: s
 };
 
 /** Стандартная 12-канальная ЭКГ (3×4 + ритмограмма) с подсветкой отведений. */
-export function Ecg12Lead({ preset: p, seed, rhythmStrip = 'II', highlight = [], caption, hideNote, layout = 'auto', ariaLabel }: Props) {
+export function Ecg12Lead({ preset: p, seed, rhythmStrip = 'II', highlight = [], caption, hideNote, layout = 'auto', ariaLabel, zoomable = true, revealTitle = true }: Props) {
   const preset = typeof p === 'string' ? getPreset(p) : p;
   const rec = useMemo(() => generate(preset, { duration: 10.5, seed }), [preset, seed]);
   const id = useId().replace(/:/g, '');
@@ -57,6 +63,26 @@ export function Ecg12Lead({ preset: p, seed, rhythmStrip = 'II', highlight = [],
     return () => ro.disconnect();
   }, []);
   const mode = layout === 'auto' ? (w < 720 ? 'list' : 'grid') : layout;
+
+  const [zoom, setZoom] = useState<LeadName | null>(null);
+  const viewer = zoom && <LeadViewer preset={preset} seed={seed} lead={zoom} subtitle={revealTitle ? preset.title : undefined} onClose={() => setZoom(null)} />;
+  const zoomLabel = (lead: LeadName) => `Открыть отведение ${lead} крупно: измерение и формулы`;
+  const onZoomKey = (lead: LeadName) => (e: KeyboardEvent) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault();
+    setZoom(lead);
+  };
+  /** Прозрачная кнопка поверх ячейки отведения + значок лупы при наведении/фокусе. */
+  const hit = (lead: LeadName, x: number, y: number, w: number, h: number) =>
+    zoomable && (
+      <g>
+        <rect className={s.hit} x={x} y={y} width={w} height={h} role="button" tabIndex={0} aria-label={zoomLabel(lead)} onClick={() => setZoom(lead)} onKeyDown={onZoomKey(lead)} />
+        <g className={s.zoomIcon} aria-hidden="true">
+          <circle cx={x + w - 4.2} cy={y + 4.2} r={3.2} />
+          <MagnifyingGlassPlus x={x + w - 6.4} y={y + 2} width={4.4} height={4.4} />
+        </g>
+      </g>
+    );
 
   const toneOf = (lead: LeadName) => highlight.find((h) => h.leads.includes(lead));
   const aria = ariaLabel ?? `12-канальная ЭКГ: ${preset.title}.`;
@@ -83,6 +109,12 @@ export function Ecg12Lead({ preset: p, seed, rhythmStrip = 'II', highlight = [],
     <figcaption className={s.caption}>
       {caption && <div>{caption}</div>}
       {legend}
+      {zoomable && (
+        <div className={s.zoomHint}>
+          <MagnifyingGlassPlus size={16} />
+          Нажмите на отведение — оно откроется крупно, с калипером и формулами
+        </div>
+      )}
       {!hideNote && <div className={s.note}>Схематичное учебное изображение · 25 мм/с · 10 мм/мВ</div>}
     </figcaption>
   );
@@ -96,7 +128,14 @@ export function Ecg12Lead({ preset: p, seed, rhythmStrip = 'II', highlight = [],
             const h = toneOf(lead);
             const t = h ? TONE[h.tone ?? 'direct'] : null;
             return (
-              <div key={lead} className={s.cell} style={t ? { boxShadow: `0 0 0 2px ${t.color}` } : undefined}>
+              <Cell
+                key={lead}
+                zoomable={zoomable}
+                className={s.cell}
+                style={t ? { boxShadow: `0 0 0 2px ${t.color}` } : undefined}
+                label={zoomLabel(lead)}
+                onOpen={() => setZoom(lead)}
+              >
                 <svg viewBox={`0 0 ${cw} ${ROW_H}`} width="100%" role="img" aria-label={`Отведение ${lead}${h ? ` — ${h.label ?? 'изменения'}` : ''}`}>
                   <PaperDefs id={`${id}${lead}`} />
                   <PaperGrid id={`${id}${lead}`} width={cw} height={ROW_H} />
@@ -105,12 +144,19 @@ export function Ecg12Lead({ preset: p, seed, rhythmStrip = 'II', highlight = [],
                     {lead}
                   </text>
                   <path d={tracePath(rec, lead, 2.5, 5, SPEED, X0, BASE)} fill="none" stroke="var(--trace)" strokeWidth={1.3} vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
+                  {zoomable && (
+                    <g className={s.zoomIconStatic} aria-hidden="true">
+                      <circle cx={cw - 4.2} cy={4.2} r={3.2} />
+                      <MagnifyingGlassPlus x={cw - 6.4} y={2} width={4.4} height={4.4} />
+                    </g>
+                  )}
                 </svg>
-              </div>
+              </Cell>
             );
           })}
         </div>
         {footer}
+        {viewer}
       </figure>
     );
   }
@@ -121,7 +167,7 @@ export function Ecg12Lead({ preset: p, seed, rhythmStrip = 'II', highlight = [],
   return (
     <figure className={s.figure} ref={wrapRef}>
       <div className={s.paper}>
-        <svg viewBox={`0 0 ${width} ${height}`} width="100%" role="img" aria-label={aria}>
+        <svg viewBox={`0 0 ${width} ${height}`} width="100%" role={zoomable ? 'group' : 'img'} aria-label={aria}>
           <PaperDefs id={id} />
           <PaperGrid id={id} width={width} height={height} />
           {[0, 1, 2].map((r) => (
@@ -154,6 +200,7 @@ export function Ecg12Lead({ preset: p, seed, rhythmStrip = 'II', highlight = [],
                     {lead}
                   </text>
                   {c > 0 && <line x1={xs} x2={xs} y1={base - 3} y2={base + 3} stroke="var(--trace)" strokeWidth={1} vectorEffect="non-scaling-stroke" />}
+                  {hit(lead, xs, r * ROW_H, CELL_T * SPEED, ROW_H)}
                 </g>
               );
             }),
@@ -165,13 +212,30 @@ export function Ecg12Lead({ preset: p, seed, rhythmStrip = 'II', highlight = [],
               <text x={X0 + 1.6} y={3 * ROW_H + 5} className={s.lead}>
                 {rhythmStrip}
               </text>
+              {hit(rhythmStrip, X0, 3 * ROW_H, 4 * CELL_T * SPEED, ROW_H)}
             </g>
           )}
         </svg>
       </div>
       {footer}
+      {viewer}
     </figure>
   );
 }
 
 export { MM_PER_MV };
+
+/** Ячейка списка: кнопка, если отведение можно открыть крупно. */
+function Cell({ zoomable, className, style, label, onOpen, children }: { zoomable: boolean; className: string; style?: React.CSSProperties; label: string; onOpen: () => void; children: ReactNode }) {
+  if (!zoomable)
+    return (
+      <div className={className} style={style}>
+        {children}
+      </div>
+    );
+  return (
+    <button type="button" className={`${className} ${s.cellBtn}`} style={style} aria-label={label} onClick={onOpen}>
+      {children}
+    </button>
+  );
+}

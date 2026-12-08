@@ -84,6 +84,8 @@ export interface EcgStripProps {
   interactive?: boolean;
   /** Без внешних отступов (для плёнок внутри карточек и сеток). */
   flush?: boolean;
+  /** Минимальный масштаб, px на 1 мм: если плёнка мельче — она прокручивается внутри себя. */
+  minPxPerMm?: number;
   className?: string;
 }
 
@@ -136,9 +138,10 @@ export function EcgStrip(props: EcgStripProps) {
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  const needScroll = boxW > 0 && boxW / width < MIN_PX_PER_MM;
-  const pxW = needScroll ? width * MIN_PX_PER_MM : undefined;
-  const pxPerMm = boxW > 0 ? (needScroll ? MIN_PX_PER_MM : boxW / width) : 3.8;
+  const minPx = props.minPxPerMm ?? MIN_PX_PER_MM;
+  const needScroll = boxW > 0 && boxW / width < minPx;
+  const pxW = needScroll ? width * minPx : undefined;
+  const pxPerMm = boxW > 0 ? (needScroll ? minPx : boxW / width) : 3.8;
   /** мм на 1 CSS-пиксель */
   const u = 1 / pxPerMm;
   const px = (n: number) => n * u;

@@ -27,8 +27,17 @@
   stroke: var(--heart);
 }
 .hitX,
-.hitY {
+.hitY,
+.selectBg {
   fill: transparent;
+}
+.selectBg {
+  cursor: crosshair;
+}
+.selection {
+  fill: var(--accent);
+  fill-opacity: 0.1;
+  pointer-events: none;
 }
 .hitX {
   cursor: ew-resize;
