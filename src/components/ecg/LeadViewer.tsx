@@ -35,7 +35,6 @@ import { autoRange, tracePath } from './paper';
 import s from './LeadViewer.module.css';
 
 export const LEAD_ORDER: LeadName[] = ['I', 'II', 'III', 'aVR', 'aVL', 'aVF', 'V1', 'V2', 'V3', 'V4', 'V5', 'V6'];
-const LIMB = new Set<LeadName>(['I', 'II', 'III', 'aVR', 'aVL', 'aVF']);
 const SMALL_R = new Set<LeadName>(['V1', 'V2', 'aVR']);
 const DURATION = 10;
 /** Калибровочный импульс слева на плёнке, мм (как в EcgStrip). */
@@ -46,8 +45,9 @@ const SPRING_OPEN = { type: 'spring', duration: 0.42, bounce: 0 } as const;
 const SPRING_CLOSE = { type: 'spring', duration: 0.35, bounce: 0 } as const;
 const SPRING_SETTLE = { type: 'spring', duration: 0.5, bounce: 0.2 } as const;
 
-type Mode = 'both' | 'time' | 'amp';
 type MarkKey = 'RR' | 'P' | 'PQ' | 'QRS' | 'QT';
+/** Что меряем: элемент комплекса (ножки встают сами) или «своё» — время и высота без подсказок. */
+type What = MarkKey | 'FREE';
 type CloseHow = 'zoom' | 'fade' | 'swipe';
 type Zoom = { fit: 'detail' | 'all' } | { ppm: number };
 type Box = { left: number; top: number; width: number; height: number };
@@ -74,9 +74,6 @@ interface Props {
 
 const r2 = (x: number) => Math.round(x * 100) / 100;
 const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
-/** Миллиметры с шагом 0,5 мм — так их считают по клеткам. */
-const halfMm = (x: number) => Math.round(x * 2) / 2;
-const mmText = (x: number) => fmtNum(halfMm(x), Number.isInteger(halfMm(x)) ? 0 : 1);
 /** Точное число до сотых без лишних нулей: 18,75 · 3,8 · 20 — чтобы формулы сходились. */
 const exact = (x: number) => (Math.round(x * 100) / 100).toString().replace('.', ',');
 
@@ -102,9 +99,8 @@ export function LeadViewer({ preset, seed, lead: initialLead, subtitle, origin, 
   const titleId = useId();
   const [lead, setLead] = useState<LeadName>(initialLead);
   const [slide, setSlide] = useState(0); // направление сдвига при смене отведения: −1 / 0 / 1
-  const [mode, setMode] = useState<Mode>('both');
   const [speed, setSpeed] = useState<PaperSpeed>(25);
-  const [focus, setFocus] = useState<MarkKey | null>('RR');
+  const [what, setWhat] = useState<What>('RR');
   const startT = useMemo(() => Math.max(0, origin?.(initialLead)?.start ?? 0), []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Та же запись, что рисует плёнка (EcgStrip генерирует start + duration + 1 с).
@@ -349,11 +345,11 @@ export function LeadViewer({ preset, seed, lead: initialLead, subtitle, origin, 
       sc.scrollTo({ left: (X0 + Math.min(...m.t) * speed) * ppm - sc.clientWidth * 0.2, behavior: reduce ? 'auto' : 'smooth' });
     }
   };
-  const applyMark = (k: MarkKey) => {
+  const applyMark = (k: What) => {
+    setWhat(k);
+    if (k === 'FREE') return;
     const m = markFor(k, lead);
-    if (!m) return;
-    showMark(m);
-    setFocus(k);
+    if (m) showMark(m);
   };
   const nudgeT = (i: 0 | 1, d: number) => {
     setT((cur) => {
@@ -361,7 +357,6 @@ export function LeadViewer({ preset, seed, lead: initialLead, subtitle, origin, 
       n[i] = r2(clamp(n[i] + d, 0, DURATION));
       return n;
     });
-    setFocus(null);
   };
   const nudgeMv = (i: 0 | 1, d: number) => {
     setMv((cur) => {
@@ -369,7 +364,6 @@ export function LeadViewer({ preset, seed, lead: initialLead, subtitle, origin, 
       n[i] = r2(clamp(n[i] + d, lo - 0.5, hi + 0.5));
       return n;
     });
-    setFocus(null);
   };
 
   // ── Смена отведения (как листание фото): сдвиг в сторону листания; с клавиатуры — без анимации
@@ -377,8 +371,8 @@ export function LeadViewer({ preset, seed, lead: initialLead, subtitle, origin, 
     if (next === lead) return;
     setSlide(animated ? (LEAD_ORDER.indexOf(next) > LEAD_ORDER.indexOf(lead) ? 1 : -1) : 0);
     setLead(next);
-    if (focus) {
-      const m = markFor(focus, next);
+    if (what !== 'FREE') {
+      const m = markFor(what, next);
       if (m?.mv) setMv(m.mv);
     }
   };
@@ -502,71 +496,83 @@ export function LeadViewer({ preset, seed, lead: initialLead, subtitle, origin, 
     else settle();
   };
 
-  // ── Расчёты
-  const showTime = mode !== 'amp';
-  const showAmp = mode !== 'time';
+  // ── Расчёты: одно измерение — одна карточка «число · формула · норма»
+  const showAmp = what === 'P' || what === 'QRS' || what === 'FREE';
   const dt = Math.abs(t[1] - t[0]);
   const mmT = dt * speed;
   const big = mmT / 5;
   const secPerMm = speed === 25 ? 0.04 : 0.02;
   const hrK = speed === 25 ? 300 : 600;
-  const hr = dt >= 0.2 ? 60 / dt : null;
-  const hrCells = big > 0 ? hrK / big : null;
+  const hr = dt >= 0.2 ? Math.round(60 / dt) : null;
   const dmv = Math.abs(mv[1] - mv[0]);
   const mmA = Math.round(dmv * MM_PER_MV * 10) / 10;
-  const limb = LIMB.has(lead);
 
-  type Row = { key: string; label: string; norm: string; checklist?: string; min?: number; max?: number; value: number; info?: boolean };
-  const status = (r: Row) =>
-    r.info ? 'info' : r.max !== undefined && r.value > r.max + 1e-9 ? 'above' : r.min !== undefined && r.value < r.min - 1e-9 ? 'below' : 'ok';
-  const timeRows: Row[] = [
-    { key: 'P', label: 'Зубец P', norm: NORMS.pDur.value, checklist: NORMS.pDur.checklist, max: LIMITS.pDurMax, value: r2(dt) },
-    { key: 'PQ', label: 'Интервал PQ', norm: NORMS.pq.value, checklist: NORMS.pq.checklist, min: LIMITS.prMin, max: LIMITS.prMax, value: r2(dt) },
-    { key: 'QRS', label: 'Комплекс QRS', norm: NORMS.qrs.value, min: LIMITS.qrsMin, max: LIMITS.qrsMax, value: r2(dt) },
-    { key: 'QT', label: 'Интервал QT', norm: 'до 0,40 с', checklist: NORMS.qt.checklist, max: LIMITS.qtMax, value: r2(dt) },
-  ];
-  const ampRows: Row[] = [
-    { key: 'P', label: 'Амплитуда P', norm: NORMS.pAmp.value, checklist: NORMS.pAmp.checklist, max: LIMITS.pAmpMaxMm, value: mmA },
-    // В V1–V2 и aVR зубец R в норме мал (основной — S или QS): общую норму 5–15 мм к ним не применяем
-    SMALL_R.has(lead)
-      ? { key: 'QRS', label: 'Зубец R', norm: `в ${lead} R в норме мал — ${NORMS.r.note}`, value: mmA, info: true }
-      : { key: 'QRS', label: 'Зубец R', norm: NORMS.r.value, min: 5, max: 15, value: mmA },
-    { key: 'QT', label: 'Зубец T', norm: limb ? 'до 5 мм (отведения от конечностей)' : 'до 15 мм (грудные отведения)', max: limb ? 5 : 15, value: mmA },
-  ];
-  const STATUS_TEXT = { ok: ' — в пределах нормы', above: ' — больше нормы', below: ' — меньше нормы', info: '' } as const;
-  const hrStatus = hr === null ? null : hr < LIMITS.hrMin ? 'брадикардия' : hr > LIMITS.hrMax ? 'тахикардия' : 'норма';
-
-  const normList = (rows: Row[], kind: 'time' | 'amp') => (
-    <ul className={s.norms}>
-      {rows.map((r) => {
-        const st = status(r);
-        const on = focus !== null && (r.key === focus || (focus === 'RR' && kind === 'amp' && r.key === 'QRS'));
-        return (
-          <li key={r.key} className={`${s.normRow} ${on ? s.normOn : ''}`}>
-            <span className={s.normName}>
-              {r.label}
-              <span className={s.normValue}>
-                {r.info ? r.norm : `норма ${r.norm}`}
-                {r.checklist && <span> · в чек-листе: {r.checklist}</span>}
-              </span>
-            </span>
-            <span className={`${s.badge} ${st === 'ok' ? s.badgeOk : st === 'info' ? s.badgeInfo : s.badgeOut}`}>
-              {st === 'ok' ? <CheckCircle weight="fill" /> : st === 'info' ? <Info weight="fill" /> : <WarningCircle weight="fill" />}
-              <span className="num">{kind === 'time' ? fmtSec(r.value) : `${exact(r.value)} мм`}</span>
-              {STATUS_TEXT[st]}
-            </span>
-          </li>
-        );
-      })}
-    </ul>
+  type Verdict = { state: 'ok' | 'out' | 'info'; label: string; norm?: string };
+  /** Сравнение с нормой методички; пометка чек-листа — в скобках. */
+  const judge = (v: number, min: number | undefined, max: number | undefined, norm: string, checklist?: string, low = 'Меньше нормы', high = 'Больше нормы'): Verdict => {
+    const cl = checklist ? ` (чек-лист ${checklist})` : '';
+    if (max !== undefined && v > max + 1e-9) return { state: 'out', label: high, norm: `норма ${norm}${cl}` };
+    if (min !== undefined && v < min - 1e-9) return { state: 'out', label: low, norm: `норма ${norm}${cl}` };
+    return { state: 'ok', label: 'Норма', norm: `${norm}${cl}` };
+  };
+  const durFormula = `${exact(mmT)} мм × ${fmtNum(secPerMm, 2)} с = ${fmtSec(dt)}`;
+  const sec = r2(dt);
+  type Card = { title: string; value: string; formula: string; extra?: string; verdict?: Verdict; second?: { label: string; value: string; verdict?: Verdict } };
+  const card: Card =
+    what === 'RR'
+      ? {
+          title: 'ЧСС по интервалу R-R',
+          value: hr === null ? '—' : `${hr} в мин`,
+          formula: hr === null ? 'ЧСС = 60 / R-R' : `60 / ${fmtNum(dt, 2)} с = ${hr}`,
+          extra: hr === null || big <= 0 ? undefined : `или ${hrK} / ${exact(big)} больших клеток = ${Math.round(hrK / big)}`,
+          verdict: hr === null ? undefined : judge(hr, LIMITS.hrMin, LIMITS.hrMax, NORMS.hr.value, NORMS.hr.checklist, 'Брадикардия', 'Тахикардия'),
+        }
+      : what === 'P'
+        ? {
+            title: 'Зубец P',
+            value: fmtSec(dt),
+            formula: durFormula,
+            verdict: judge(sec, undefined, LIMITS.pDurMax, NORMS.pDur.value, NORMS.pDur.checklist),
+            second: { label: 'Высота P', value: `${exact(mmA)} мм`, verdict: judge(mmA, undefined, LIMITS.pAmpMaxMm, NORMS.pAmp.value) },
+          }
+        : what === 'PQ'
+          ? { title: 'Интервал PQ', value: fmtSec(dt), formula: durFormula, verdict: judge(sec, LIMITS.prMin, LIMITS.prMax, NORMS.pq.value, NORMS.pq.checklist) }
+          : what === 'QRS'
+            ? {
+                title: 'Комплекс QRS',
+                value: fmtSec(dt),
+                formula: durFormula,
+                verdict: judge(sec, LIMITS.qrsMin, LIMITS.qrsMax, NORMS.qrs.value),
+                // в V1–V2 и aVR зубец R в норме мал (основной — S или QS): норму 5–15 мм к ним не применяем
+                second: {
+                  label: 'Высота R',
+                  value: `${exact(mmA)} мм`,
+                  verdict: SMALL_R.has(lead) ? { state: 'info', label: `В ${lead} R в норме мал` } : judge(mmA, 5, 15, NORMS.r.value),
+                },
+              }
+            : what === 'QT'
+              ? { title: 'Интервал QT', value: fmtSec(dt), formula: durFormula, verdict: judge(sec, undefined, LIMITS.qtMax, 'до 0,40 с', NORMS.qt.checklist) }
+              : {
+                  title: 'Своё измерение',
+                  value: fmtSec(dt),
+                  formula: durFormula,
+                  second: { label: 'Высота', value: `${exact(mmA)} мм = ${fmtNum(dmv, 2)} мВ` },
+                };
+  const verdictEl = (v: Verdict) => (
+    <p className={`${s.verdict} ${v.state === 'ok' ? s.vOk : v.state === 'out' ? s.vOut : s.vInfo}`}>
+      {v.state === 'ok' ? <CheckCircle weight="fill" /> : v.state === 'out' ? <WarningCircle weight="fill" /> : <Info weight="fill" />}
+      <strong>{v.label}</strong>
+      {v.norm && <span className={`${s.vNorm} num`}>{v.norm}</span>}
+    </p>
   );
 
-  const MARKS: Array<{ k: MarkKey; label: string }> = [
-    { k: 'RR', label: 'R-R' },
+  const MARKS: Array<{ k: What; label: string; aria?: string }> = [
+    { k: 'RR', label: 'R-R', aria: 'R-R и ЧСС' },
     { k: 'P', label: 'P' },
     { k: 'PQ', label: 'PQ' },
     { k: 'QRS', label: 'QRS' },
     { k: 'QT', label: 'QT' },
+    { k: 'FREE', label: 'Своё', aria: 'Своё измерение: время и высота' },
   ];
   const visibleSec = view[1] - view[0];
 
@@ -678,18 +684,11 @@ export function LeadViewer({ preset, seed, lead: initialLead, subtitle, origin, 
                         duration={DURATION}
                         start={0}
                         speed={speed}
-                        time={showTime}
                         vertical={showAmp}
                         value={t}
-                        onChange={(v) => {
-                          setT(v);
-                          setFocus(null);
-                        }}
+                        onChange={setT}
                         valueMv={mv}
-                        onChangeMv={(v) => {
-                          setMv(v);
-                          setFocus(null);
-                        }}
+                        onChangeMv={setMv}
                         select
                         range={ranges[lead]}
                         minPxPerMm={ppm * 0.98}
@@ -780,91 +779,40 @@ export function LeadViewer({ preset, seed, lead: initialLead, subtitle, origin, 
           </motion.div>
         </div>
 
-        {/* ── Панель: разметка, результат с формулами, нормы */}
-        <motion.aside className={`${s.panel} ${s.chrome}`} style={{ opacity: chromeO }} aria-label="Измерение и формулы">
-          <div className={s.marks} role="group" aria-label="Разметить элемент автоматически">
+        {/* ── Панель: что меряем → одна карточка с результатом */}
+        <motion.aside className={`${s.panel} ${s.chrome}`} style={{ opacity: chromeO }} aria-label="Измерение">
+          <div className={s.marks} role="group" aria-label="Что измеряем">
             {MARKS.map((m) => (
-              <button key={m.k} type="button" className={`${s.mark} ${focus === m.k ? s.markOn : ''}`} aria-pressed={focus === m.k} onClick={() => applyMark(m.k)}>
+              <button key={m.k} type="button" className={`${s.mark} ${what === m.k ? s.markOn : ''}`} aria-pressed={what === m.k} aria-label={m.aria} onClick={() => applyMark(m.k)}>
                 {m.label}
               </button>
             ))}
           </div>
 
-          <div className={s.results}>
-            {showTime && (
-              <section className={s.res} aria-label="Длительность">
-                <h3 className={s.resLabel}>Длительность</h3>
-                <p className={`${s.resValue} num`}>{fmtSec(dt)}</p>
-                <p className={`${s.formula} num`}>
-                  {exact(mmT)} мм × {fmtNum(secPerMm, 2)} с = {fmtSec(dt)}
+          <section className={s.card} aria-label={card.title}>
+            <h3 className={s.cardTitle}>{card.title}</h3>
+            <p className={`${s.cardValue} num`}>{card.value}</p>
+            <p className={`${s.formula} num`}>{card.formula}</p>
+            {card.extra && <p className={`${s.extra} num`}>{card.extra}</p>}
+            {card.verdict && verdictEl(card.verdict)}
+            {card.second && (
+              <div className={s.second}>
+                <p className={s.secondRow}>
+                  <span>{card.second.label}</span>
+                  <strong className="num">{card.second.value}</strong>
                 </p>
-                <p className={`${s.resSub} num`}>
-                  ≈ {mmText(mmT)} малых клеток = {exact(big)} больших
-                </p>
-              </section>
+                {card.second.verdict && verdictEl(card.second.verdict)}
+              </div>
             )}
-            {showTime && (
-              <section className={`${s.res} ${focus === 'RR' ? s.resOn : ''}`} aria-label="Частота сердечных сокращений">
-                <h3 className={s.resLabel}>ЧСС, если ножки на соседних R</h3>
-                <p className={`${s.resValue} num`}>{hr === null ? '—' : `${Math.round(hr)} в мин`}</p>
-                <p className={`${s.formula} num`}>{hr === null ? 'ЧСС = 60 / R-R' : `60 / ${fmtNum(dt, 2)} с = ${Math.round(hr)}`}</p>
-                <p className={`${s.formula} num`}>{hrCells === null || hr === null ? `ЧСС = ${hrK} / n больших клеток` : `${hrK} / ${exact(big)} = ${Math.round(hrCells)}`}</p>
-                <p className={s.resSub}>
-                  {hrStatus ? (
-                    <>
-                      {hrStatus === 'норма' ? 'В пределах нормы' : hrStatus[0].toUpperCase() + hrStatus.slice(1)}: норма {NORMS.hr.value} (в чек-листе {NORMS.hr.checklist})
-                    </>
-                  ) : (
-                    'Поставьте ножки на вершины двух соседних R'
-                  )}
-                </p>
-              </section>
-            )}
-            {showAmp && (
-              <section className={s.res} aria-label="Амплитуда">
-                <h3 className={s.resLabel}>Амплитуда</h3>
-                <p className={`${s.resValue} num`}>{exact(mmA)} мм</p>
-                <p className={`${s.formula} num`}>
-                  {exact(mmA)} мм ÷ 10 мм/мВ = {fmtNum(dmv, 2)} мВ
-                </p>
-                <p className={s.resSub}>От изолинии (PQ) до вершины зубца</p>
-              </section>
-            )}
-          </div>
+          </section>
 
-          <div className={s.settings}>
-            <SegmentedControl
-              size="sm"
-              label="Что измерять"
-              value={mode}
-              onChange={setMode}
-              options={[
-                { value: 'both', label: 'Время + амплитуда' },
-                { value: 'time', label: 'Время' },
-                { value: 'amp', label: 'Амплитуда' },
-              ]}
-            />
-            {!wide && speedControl}
-          </div>
+          <p className={s.hint}>{coarse ? 'Двигайте синие ножки пальцем.' : 'Двигайте ножки или выделите участок мышью.'}</p>
 
-          {showTime && (
-            <section className={s.block} aria-label="Сравнение длительности с нормой">
-              <h3 className={s.blockTitle}>Если вы измерили… (время)</h3>
-              {normList(timeRows, 'time')}
-            </section>
-          )}
-          {showAmp && (
-            <section className={s.block} aria-label="Сравнение амплитуды с нормой">
-              <h3 className={s.blockTitle}>Если вы измерили… (амплитуда, {limb ? 'конечности' : 'грудные'})</h3>
-              {normList(ampRows, 'amp')}
-            </section>
-          )}
-
-          <section className={s.block} aria-label="Точная настройка">
-            <h3 className={s.blockTitle}>Точная настройка</h3>
-            <div className={s.nudges}>
-              {showTime &&
-                ([0, 1] as const).map((i) => (
+          <details className={s.more}>
+            <summary>Точнее</summary>
+            <div className={s.moreBody}>
+              <div className={s.nudges}>
+                {([0, 1] as const).map((i) => (
                   <div key={`t${i}`} className={s.nudge}>
                     <span>Ножка {i + 1}</span>
                     <button type="button" className={s.iconBtn} onClick={() => nudgeT(i, -0.01)} aria-label={`Ножку ${i + 1} влево на 0,01 с`}>
@@ -875,30 +823,23 @@ export function LeadViewer({ preset, seed, lead: initialLead, subtitle, origin, 
                     </button>
                   </div>
                 ))}
-              {showAmp &&
-                ([0, 1] as const).map((i) => (
-                  <div key={`a${i}`} className={s.nudge}>
-                    <span>Линия {i + 1}</span>
-                    <button type="button" className={s.iconBtn} onClick={() => nudgeMv(i, -0.1)} aria-label={`Линию ${i + 1} вниз на 1 мм`}>
-                      <CaretDown weight="bold" />
-                    </button>
-                    <button type="button" className={s.iconBtn} onClick={() => nudgeMv(i, 0.1)} aria-label={`Линию ${i + 1} вверх на 1 мм`}>
-                      <CaretUp weight="bold" />
-                    </button>
-                  </div>
-                ))}
+                {showAmp &&
+                  ([0, 1] as const).map((i) => (
+                    <div key={`a${i}`} className={s.nudge}>
+                      <span>Линия {i + 1}</span>
+                      <button type="button" className={s.iconBtn} onClick={() => nudgeMv(i, -0.1)} aria-label={`Линию ${i + 1} вниз на 1 мм`}>
+                        <CaretDown weight="bold" />
+                      </button>
+                      <button type="button" className={s.iconBtn} onClick={() => nudgeMv(i, 0.1)} aria-label={`Линию ${i + 1} вверх на 1 мм`}>
+                        <CaretUp weight="bold" />
+                      </button>
+                    </div>
+                  ))}
+              </div>
+              {!wide && speedControl}
             </div>
-          </section>
-
-          <p className={s.hint}>
-            <Info size={16} />
-            <span>
-              {coarse
-                ? 'Двигайте пальцем ножки и линии калипера, плёнку листайте вбок. Два пальца — масштаб, свайп вниз — закрыть.'
-                : 'Потяните мышью по бумаге — выделите участок: ширина рамки — время, высота — амплитуда. Колесо листает плёнку, Ctrl + колесо или двойной клик — масштаб, ←/→ — соседнее отведение.'}
-            </span>
-          </p>
-          <p className={s.foot}>Нормы — по методичке Кировского ГМУ, рядом — пометки чек-листа. Схематичное учебное изображение, не для диагностики.</p>
+          </details>
+          <p className={s.foot}>Учебная схема · нормы по методичке</p>
         </motion.aside>
       </div>
     </div>,
