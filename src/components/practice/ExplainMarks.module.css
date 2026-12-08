@@ -1,0 +1,67 @@
+/* Пометки разбора на плёнке. Синий «наш» цвет — не путается с кривой и розовой сеткой. */
+.root {
+  pointer-events: none;
+}
+.mark {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: markIn var(--dur-2) var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 60ms);
+}
+@keyframes markIn {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mark {
+    animation-name: markFade;
+  }
+}
+@keyframes markFade {
+  from {
+    opacity: 0;
+  }
+}
+.guide {
+  stroke: var(--accent-fill);
+  stroke-width: 1px;
+  stroke-dasharray: 3 3;
+  opacity: 0.55;
+  vector-effect: non-scaling-stroke;
+}
+.bracket,
+.stem {
+  stroke: var(--accent-fill);
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+  stroke-linecap: round;
+}
+.ring {
+  fill: none;
+  stroke: var(--accent-fill);
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+}
+.pill {
+  fill: var(--bg-elevated);
+  stroke: var(--accent-fill);
+  stroke-width: 1.25px;
+  vector-effect: non-scaling-stroke;
+}
+.num {
+  fill: var(--accent-fill);
+}
+.numText {
+  font-family: var(--font);
+  font-weight: 700;
+  fill: #fff;
+  font-variant-numeric: tabular-nums;
+}
+.label {
+  font-family: var(--font);
+  font-weight: 600;
+  fill: var(--text);
+  font-variant-numeric: tabular-nums;
+}

@@ -92,6 +92,11 @@ CSS — CSS Modules рядом с компонентом (`X.module.css`). Гл�
   Свайп вниз — закрыть (110 px или 0,5 px/мс), щипок / Ctrl + колесо / двойной клик — масштаб, ←/→ — отведение
   (с клавиатуры — без анимации), Esc — быстрое затухание. При reduced motion — только прозрачность.
   layout`.
+- Разбор шага тренажёра: `explainStep(step, preset)` (`components/practice/explain.ts`) → 2–4 коротких пункта с числами
+  этой записи + пометки. Номер пункта = номер пометки. На полосе ритма — `ExplainMarks` (overlay; «булавка» к точке
+  над/под кривой, скобка под кривой; место даёт `EcgStrip padTop/padBottom` из `explainPad`), в 12 отведениях —
+  `highlight[].tags` (пилюля «номер · текст», сверху или снизу ячейки — где свободно). Цвет пометок — `--accent-fill`.
+  Вывод в пунктах — из `meta`, числа — из записи (тест `explain.test.ts`).
 - Метки комплексов: `rec.beats[i].marks` (`pOn,pOff,qrsOn,qrsOff,rPeak,tOn,tPeak,tOff`), `rec.beats[i].label`.
 - Измерения: `src/ecg/measure.ts` (`hrFromRR`, `hrFromBigSquares`, `classifyAxis`, `AXIS_LABEL`, `qrsAmplitudes`,
   `rrIntervals`, `isRegular`, `fmtSec`, `fmtNum`).

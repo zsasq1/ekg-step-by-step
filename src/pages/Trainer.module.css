@@ -495,3 +495,80 @@
     color: var(--text-2);
   }
 }
+
+/* ── Разбор шага: ответ, пункты с номерами (как пометки на ЭКГ), общее правило */
+.answerLine {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  font-size: 15px;
+}
+.yours {
+  color: var(--text-2);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+.explain {
+  display: grid;
+  gap: 8px;
+  margin-top: 4px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--bg-elevated);
+}
+.explainHead {
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  color: var(--text-2);
+}
+.explainList {
+  list-style: none;
+  margin: 0;
+  padding: 0 !important;
+  display: grid;
+  gap: 8px;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--text);
+}
+.explainList li {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 8px;
+  align-items: start;
+}
+.explainNum {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--accent-fill);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.showBtn {
+  justify-self: start;
+}
+.rule {
+  color: var(--text-2);
+}
+.rule summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--accent-text);
+  width: fit-content;
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+}
+.rule summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.rule p {
+  margin-top: 4px !important;
+}

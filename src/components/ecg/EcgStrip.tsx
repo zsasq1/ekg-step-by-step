@@ -47,6 +47,8 @@ export interface StripGeometry {
   toMm: (clientX: number, clientY: number) => { x: number; y: number };
   /** Размер в CSS-пикселях → мм (для текста и маркеров, не зависящих от масштаба). */
   px: (n: number) => number;
+  /** Низ участка кривой (мм): ниже — скобки интервалов и запас padBottom. */
+  traceBottom: number;
 }
 
 export interface EcgStripProps {
@@ -86,6 +88,9 @@ export interface EcgStripProps {
   flush?: boolean;
   /** Минимальный масштаб, px на 1 мм: если плёнка мельче — она прокручивается внутри себя. */
   minPxPerMm?: number;
+  /** Дополнительный запас сверху и снизу плёнки, CSS px (место для пометок overlay). */
+  padTop?: number;
+  padBottom?: number;
   className?: string;
 }
 
@@ -109,6 +114,8 @@ export function EcgStrip(props: EcgStripProps) {
     overlay,
     interactive = false,
     flush = false,
+    padTop = 0,
+    padBottom = 0,
     className = '',
   } = props;
   const preset = typeof props.preset === 'string' ? getPreset(props.preset) : props.preset;
@@ -152,11 +159,13 @@ export function EcgStrip(props: EcgStripProps) {
   const bandKinds = highlight.filter((k) => WAVE_META[k].kind === 'band');
   const twoRows = bandKinds.length > 1;
   // Изолиния — ровно по толстой линии сетки (кратно 5 мм), как на настоящей плёнке
-  const baseline = Math.ceil((px(twoRows ? 36 : 22) + hi * MM_PER_MV) / 5 - 1e-6) * 5;
+  const baseline = Math.ceil((px((twoRows ? 36 : 22) + padTop) + hi * MM_PER_MV) / 5 - 1e-6) * 5;
   const topPad = baseline - hi * MM_PER_MV;
   const rowH = px(22);
   const bottomPad = bracketRows * rowH;
-  const height = (hi - lo) * MM_PER_MV + topPad + bottomPad;
+  /** Низ участка кривой — ниже идут скобки интервалов и запас padBottom. */
+  const traceBottom = (hi - lo) * MM_PER_MV + topPad;
+  const height = traceBottom + bottomPad + px(padBottom);
 
   const x = (t: number) => x0 + (t - t0) * speed;
   const y = (mv: number) => baseline - mv * MM_PER_MV;
@@ -240,6 +249,7 @@ export function EcgStrip(props: EcgStripProps) {
     x0,
     toMm,
     px,
+    traceBottom,
   };
 
   const aria = props.ariaLabel ?? `ЭКГ: ${preset.title}. Отведение ${lead}, ${duration} с, скорость ${speed} мм/с.`;
@@ -276,7 +286,7 @@ export function EcgStrip(props: EcgStripProps) {
                 const [a, z] = r;
                 return (
                   <g key={`${k}-${i}`}>
-                    <rect x={x(a)} y={0} width={Math.max(0.3, x(z) - x(a))} height={height - bottomPad} fill={WAVE_META[k].color} opacity={0.16} />
+                    <rect x={x(a)} y={0} width={Math.max(0.3, x(z) - x(a))} height={traceBottom} fill={WAVE_META[k].color} opacity={0.16} />
                     <text x={(x(a) + x(z)) / 2} y={px(15) + (twoRows && j % 2 ? px(14) : 0)} fontSize={px(12)} className={s.bandLabel} fill={WAVE_META[k].text} textAnchor="middle">
                       {WAVE_META[k].label}
                     </text>
@@ -289,7 +299,7 @@ export function EcgStrip(props: EcgStripProps) {
           {highlight
             .filter((k) => WAVE_META[k].kind === 'bracket')
             .map((k, row) => {
-              const yy = height - bottomPad + row * rowH + px(15);
+              const yy = traceBottom + row * rowH + px(15);
               const ranges: Array<[number, number]> = [];
               if (k === 'RR') {
                 const rs = qrsBeats.map((b) => b.marks.rPeak!).filter((t) => t >= t0 && t <= t1);

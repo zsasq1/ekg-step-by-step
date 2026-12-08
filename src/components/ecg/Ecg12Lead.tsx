@@ -10,6 +10,12 @@ export interface LeadHighlight {
   /** direct — прямые признаки (сплошная рамка), reciprocal — зеркальные (пунктир), focus — «смотрим сюда». */
   tone?: 'direct' | 'reciprocal' | 'focus';
   label?: string;
+  /** Короткие метки прямо в ячейках отведений: номер пункта разбора + текст («1 · ST ↑ 3 мм»). */
+  tags?: Partial<Record<LeadName, LeadTag>>;
+}
+export interface LeadTag {
+  n?: number;
+  text: string;
 }
 
 interface Props {
@@ -118,6 +124,66 @@ export function Ecg12Lead({ preset: p, seed, rhythmStrip = 'II', highlight = [],
     );
 
   const toneOf = (lead: LeadName) => highlight.find((h) => h.leads.includes(lead));
+
+  /** мм viewBox на 1 CSS-пиксель — метки держат постоянный экранный размер (≈11 px текст). */
+  const listW = X0 + CELL_T * SPEED;
+  const u = mode === 'list' ? listW / Math.max(120, (w - 8) / 2) : (X0 + 4 * CELL_T * SPEED) / Math.max(300, w);
+  /**
+   * Метка в ячейке: сверху, если там нет кривой, иначе снизу (или где свободнее).
+   * labelX — где начинается название отведения, xs — левый край участка записи, t0 — время этого края,
+   * top — верх ячейки, base — изолиния, xMax — правый предел (левее значка лупы).
+   */
+  const tagFor = (lead: LeadName, labelX: number, xs: number, t0: number, top: number, base: number, xMax: number) => {
+    let tag: LeadTag | undefined;
+    let tone: NonNullable<LeadHighlight['tone']> = 'direct';
+    for (const h of highlight) {
+      if (h.tags?.[lead]) {
+        tag = h.tags[lead];
+        tone = h.tone ?? 'direct';
+        break;
+      }
+    }
+    if (!tag) return null;
+    const H = 17 * u;
+    const fs = 11 * u;
+    const hasN = tag.n !== undefined;
+    const px0 = labelX + lead.length * 2.35 + 1.6;
+    const pw = Math.min(xMax - px0, (hasN ? H + 3 * u : 7 * u) + tag.text.length * fs * 0.6 + 7 * u);
+    // Где проходит кривая под меткой
+    let hi = -Infinity;
+    let lo = Infinity;
+    for (let t = t0 + (px0 - xs) / SPEED; t <= t0 + (px0 + pw - xs) / SPEED; t += 0.008) {
+      const v = rec.sample(lead, t);
+      if (v > hi) hi = v;
+      if (v < lo) lo = v;
+    }
+    const yTop = top + 1.3;
+    const yBot = top + ROW_H - 1.3 - H;
+    const roomTop = base - hi * MM_PER_MV - (yTop + H);
+    const roomBot = yBot - (base - lo * MM_PER_MV);
+    const y = roomTop >= 0.6 || roomTop >= roomBot ? yTop : yBot;
+    const cy = y + H / 2;
+    return (
+      <g className={s.tag} data-explain-n={tag.n} aria-hidden="true">
+        <rect x={px0} y={y} width={pw} height={H} rx={H / 2} className={s.tagBox} stroke={TONE[tone].color} strokeWidth={1.25} vectorEffect="non-scaling-stroke" />
+        {hasN && (
+          <>
+            <circle cx={px0 + H / 2} cy={cy} r={H / 2 - 2 * u} className={s.tagNum} />
+            <text x={px0 + H / 2} y={cy + fs * 0.34} fontSize={fs * 0.95} textAnchor="middle" className={s.tagNumText}>
+              {tag.n}
+            </text>
+          </>
+        )}
+        <text x={px0 + (hasN ? H + 3 * u : 7 * u)} y={cy + fs * 0.35} fontSize={fs} className={s.tagText}>
+          {tag.text}
+        </text>
+      </g>
+    );
+  };
+  const tagLabel = (lead: LeadName) => {
+    for (const h of highlight) if (h.tags?.[lead]) return h.tags[lead]!.text;
+    return undefined;
+  };
   const aria = ariaLabel ?? `12-канальная ЭКГ: ${preset.title}.`;
 
   const legend = highlight.length > 0 && (
@@ -153,7 +219,7 @@ export function Ecg12Lead({ preset: p, seed, rhythmStrip = 'II', highlight = [],
   );
 
   if (mode === 'list') {
-    const cw = X0 + CELL_T * SPEED;
+    const cw = listW;
     return (
       <figure className={s.figure} ref={wrapRef} aria-label={aria}>
         <div className={s.list}>
@@ -170,7 +236,7 @@ export function Ecg12Lead({ preset: p, seed, rhythmStrip = 'II', highlight = [],
                 lead={lead}
                 onOpen={() => open(lead)}
               >
-                <svg viewBox={`0 0 ${cw} ${ROW_H}`} width="100%" role="img" aria-label={`Отведение ${lead}${h ? ` — ${h.label ?? 'изменения'}` : ''}`}>
+                <svg viewBox={`0 0 ${cw} ${ROW_H}`} width="100%" role="img" aria-label={`Отведение ${lead}${h ? ` — ${tagLabel(lead) ?? h.label ?? 'изменения'}` : ''}`}>
                   <PaperDefs id={`${id}${lead}`} />
                   <PaperGrid id={`${id}${lead}`} width={cw} height={ROW_H} />
                   <CalibrationPulse x={1.5} baseline={BASE} />
@@ -178,6 +244,7 @@ export function Ecg12Lead({ preset: p, seed, rhythmStrip = 'II', highlight = [],
                     {lead}
                   </text>
                   <path d={tracePath(rec, lead, 2.5, 5, SPEED, X0, BASE)} fill="none" stroke="var(--trace)" strokeWidth={1.3} vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
+                  {tagFor(lead, 1.5, X0, CELL_T, 0, BASE, cw - (zoomable ? 8 : 1))}
                   {zoomable && (
                     <g className={s.zoomIconStatic} aria-hidden="true">
                       <circle cx={cw - 4.2} cy={4.2} r={3.2} />
@@ -234,6 +301,7 @@ export function Ecg12Lead({ preset: p, seed, rhythmStrip = 'II', highlight = [],
                     {lead}
                   </text>
                   {c > 0 && <line x1={xs} x2={xs} y1={base - 3} y2={base + 3} stroke="var(--trace)" strokeWidth={1} vectorEffect="non-scaling-stroke" />}
+                  {tagFor(lead, xs + 1.6, xs, c * CELL_T, r * ROW_H, base, xs + CELL_T * SPEED - 8)}
                   {hit(lead, xs, r * ROW_H, CELL_T * SPEED, ROW_H)}
                 </g>
               );

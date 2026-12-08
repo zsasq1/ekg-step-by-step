@@ -113,3 +113,26 @@
   flex: none;
   color: var(--accent-text);
 }
+
+/* ── Метки разбора в ячейках (тренажёр): номер пункта + коротко, что здесь видно */
+.tag {
+  pointer-events: none;
+}
+.tagBox {
+  fill: var(--bg-elevated);
+  fill-opacity: 0.94;
+}
+.tagNum {
+  fill: var(--accent-fill);
+}
+.tagNumText {
+  font-family: var(--font);
+  font-weight: 700;
+  fill: #fff;
+  font-variant-numeric: tabular-nums;
+}
+.tagText {
+  font-family: var(--font);
+  font-weight: 600;
+  fill: var(--text);
+}

@@ -1,9 +1,11 @@
-import { ArrowCounterClockwise, ArrowRight, BookOpenText, CheckCircle, Shuffle, XCircle } from '@phosphor-icons/react';
+import { ArrowCounterClockwise, ArrowRight, BookOpenText, CheckCircle, Crosshair, Shuffle, XCircle } from '@phosphor-icons/react';
 import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent as ReactKeyboardEvent, type RefObject } from 'react';
 import { useReducedMotion } from 'motion/react';
 import { useSearchParams } from 'react-router-dom';
 import { Ecg12Lead, type LeadHighlight } from '../components/ecg/Ecg12Lead';
 import { EcgStrip } from '../components/ecg/EcgStrip';
+import { explainStep, type Explanation } from '../components/practice/explain';
+import { ExplainMarks, explainPad } from '../components/practice/ExplainMarks';
 import { FilterChips } from '../components/practice/FilterChips';
 import { presetHighlight } from '../components/practice/highlight';
 import { OptionGroup, toggleOption } from '../components/practice/OptionGroup';
@@ -206,6 +208,30 @@ function TrainerSession({
   const step = STEPS[Math.min(stepIdx, STEPS.length - 1)];
   const result = finished ? null : results[stepIdx];
   const score = results.filter((r) => r?.ok).length;
+  /** Разбор шага на этой ЭКГ: пункты с числами + пометки на плёнке и в отведениях. */
+  const explain = useMemo(() => (result ? explainStep(step.id, preset) : null), [result, step.id, preset]);
+  const ecgRef = useRef<HTMLElement>(null);
+
+  // После проверки полоса ритма переключается на отведение, где нарисованы пометки разбора.
+  useEffect(() => {
+    if (explain) setStripLead(explain.lead);
+    else setStripLead((l) => (l === 'II' || l === 'V1' || (finished && l === preset.keyLeads[0]) ? l : 'II'));
+  }, [explain, finished, preset]);
+
+  /** «Показать на ЭКГ»: прокрутить к первой пометке и мягко мигнуть всеми. */
+  const showOnEcg = () => {
+    const root = ecgRef.current;
+    if (!root || !explain) return;
+    const nums = [...explain.marks.map((m) => m.n), ...explain.cells.map((c) => c.n)];
+    const el = root.querySelector(`[data-explain-n="${Math.min(...nums)}"]`);
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const visible = r.top >= 64 && r.bottom <= window.innerHeight - 8;
+    el.scrollIntoView({ block: visible ? 'nearest' : 'center', inline: 'center', behavior: reduceMotion ? 'auto' : 'smooth' });
+    root.querySelectorAll('[data-explain-n]').forEach((m) =>
+      m.animate?.([{ opacity: 1 }, { opacity: 0.25 }, { opacity: 1 }], { duration: 560, iterations: 2, easing: 'ease-in-out', delay: visible ? 0 : 350 }),
+    );
+  };
 
   useEffect(() => {
     if (firstRender.current) {
@@ -268,15 +294,20 @@ function TrainerSession({
 
   // Подсветка отведений: во время шага — «смотрим сюда», после разбора — ответ.
   const highlight: LeadHighlight[] = useMemo(() => {
-    if (!finished) return step.focus.length ? [{ leads: step.focus, tone: 'focus', label: 'Смотрим' }] : [];
-    return presetHighlight(preset);
-  }, [finished, step, preset]);
+    if (finished) return presetHighlight(preset);
+    if (explain?.cells.length) return explainHighlight(explain);
+    return step.focus.length ? [{ leads: step.focus, tone: 'focus', label: 'Смотрим' }] : [];
+  }, [finished, step, preset, explain]);
 
-  const stripLeads: LeadName[] = Array.from(new Set<LeadName>(['II', 'V1', ...(finished ? preset.keyLeads.slice(0, 1) : [])]));
+  const stripLeads: LeadName[] = Array.from(
+    new Set<LeadName>(['II', 'V1', ...(explain ? [explain.lead] : []), ...(finished ? preset.keyLeads.slice(0, 1) : [])]),
+  );
+  const marks = explain && stripLead === explain.lead ? explain.marks : [];
+  const pad = explainPad(marks);
 
   return (
     <div className={s.workspace}>
-      <section className={s.ecgCol} aria-label="ЭКГ">
+      <section className={s.ecgCol} aria-label="ЭКГ" ref={ecgRef}>
         <div className={s.ecgHead}>
           <div className={s.ecgHeadText}>
             <span className={s.caseTag}>ЭКГ · случай {caseNo}</span>
@@ -319,6 +350,9 @@ function TrainerSession({
           lead={stripLead}
           duration={10}
           labels={finished}
+          padTop={pad.top}
+          padBottom={pad.bottom}
+          overlay={marks.length ? (g) => <ExplainMarks g={g} marks={marks} /> : undefined}
           className={s.strip}
           ariaLabel={`Полоса ритма, отведение ${stripLead}, 10 с.`}
         />
@@ -345,7 +379,7 @@ function TrainerSession({
             <StepBody stepId={step.id} answers={answers} set={set} checked={!!result} preset={preset} />
 
             <div aria-live="polite" className={s.live} ref={liveRef}>
-              {result && <StepVerdict result={result} where={step.where} keyLeads={preset.keyLeads} />}
+              {result && <StepVerdict result={result} rule={step.where} explain={explain} onShow={showOnEcg} />}
             </div>
 
             <div className={s.actions}>
@@ -515,11 +549,26 @@ function HrInput({
 
 // ───────────────────────── Результаты ─────────────────────────
 
-function StepVerdict({ result, where, keyLeads }: { result: StepResult; where: string; keyLeads: LeadName[] }) {
+/** Подсветка отведений по разбору: рамка + метка «номер пункта · что здесь видно». */
+function explainHighlight(e: Explanation): LeadHighlight[] {
+  const LABEL = { direct: 'Здесь видно', reciprocal: 'Зеркально', focus: 'Смотрим сюда' } as const;
+  const out: LeadHighlight[] = [];
+  for (const tone of ['direct', 'reciprocal', 'focus'] as const) {
+    const cells = e.cells.filter((c) => c.tone === tone);
+    if (!cells.length) continue;
+    const tags: NonNullable<LeadHighlight['tags']> = {};
+    for (const c of cells) tags[c.lead] ??= { n: c.n, text: c.tag };
+    out.push({ leads: [...new Set(cells.map((c) => c.lead))], tone, label: LABEL[tone], tags });
+  }
+  return out;
+}
+
+function StepVerdict({ result, rule, explain, onShow }: { result: StepResult; rule: string; explain: Explanation | null; onShow: () => void }) {
   const detailed = !!result.parts && result.parts.length > 1;
+  const canShow = !!explain && explain.marks.length + explain.cells.length > 0;
   return (
     <Verdict kind={result.ok ? 'right' : 'wrong'} title={result.ok ? (result.near ? 'Засчитано, но можно точнее' : 'Верно') : 'Неверно'}>
-      {detailed && (
+      {detailed ? (
         <ul className={s.parts}>
           {result.parts!.map((p) => (
             <li key={p.label}>
@@ -530,21 +579,44 @@ function StepVerdict({ result, where, keyLeads }: { result: StepResult; where: s
             </li>
           ))}
         </ul>
-      )}
-      {result.ok ? (
-        <p>
-          <strong>{result.correct}.</strong>
+      ) : result.ok ? (
+        <p className={s.answerLine}>
+          <strong>{result.correct}</strong>
         </p>
       ) : (
-        <p>
-          {!detailed && <>Ваш ответ: {result.your}. </>}
-          <strong>Правильно: {result.correct}.</strong>
+        <p className={s.answerLine}>
+          <span className={s.yours}>Вы: {result.your}</span>
+          <strong>Правильно: {result.correct}</strong>
         </p>
       )}
-      {result.note && <p>{result.note}</p>}
-      <p className={s.where}>
-        <strong>Где смотреть.</strong> {where} Ключевые отведения этой ЭКГ: {keyLeads.join(', ')}.
-      </p>
+      {result.near && result.note && <p>{result.note}</p>}
+
+      {explain && explain.items.length > 0 && (
+        <div className={s.explain}>
+          <span className={s.explainHead}>{canShow ? 'Смотрите на ЭКГ — номера совпадают с пометками:' : 'Почему так:'}</span>
+          <ol className={s.explainList}>
+            {explain.items.map((t, i) => (
+              <li key={i}>
+                <span className={s.explainNum} aria-hidden="true">
+                  {i + 1}
+                </span>
+                <span>{t}</span>
+              </li>
+            ))}
+          </ol>
+          {canShow && (
+            <Button type="button" variant="secondary" size="sm" icon={<Crosshair weight="bold" />} onClick={onShow} className={s.showBtn}>
+              Показать на ЭКГ
+            </Button>
+          )}
+        </div>
+      )}
+
+      <details className={s.rule}>
+        <summary>Общее правило</summary>
+        <p>{rule}</p>
+        {!result.near && result.note && <p>{result.note}</p>}
+      </details>
     </Verdict>
   );
 }
